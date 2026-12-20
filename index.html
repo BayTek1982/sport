@@ -242,8 +242,8 @@ const svgI=(k,s=24)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const KEY='bayazitSport.v1';
-let D={acts:[],set:{weight:80,goal:20,voice:true,skin:'auto'},live:null};
-try{const s=JSON.parse(localStorage.getItem(KEY));if(s)D=Object.assign(D,s),D.set=Object.assign({weight:80,goal:20,voice:true,skin:'auto'},s.set||{})}catch(e){}
+let D={acts:[],set:{weight:80,goal:20,voice:true,notif:true,skin:'auto'},live:null};
+try{const s=JSON.parse(localStorage.getItem(KEY));if(s)D=Object.assign(D,s),D.set=Object.assign({weight:80,goal:20,voice:true,notif:true,skin:'auto'},s.set||{})}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(D))}catch(e){}};
 
 /* Zurück-Knopf nur wenn über Startseite geöffnet */
@@ -338,6 +338,7 @@ function prepare(k){
 function setPre(g){const m={wait:['GPS sucht …','warn'],ok:['GPS gut – bereit','ok'],weak:['GPS schwach – kurz warten','warn'],off:['ohne GPS',''],sim:['kein GPS – Probe-Modus','warn']}[g];$('pGps').textContent=m[0];$('pGps').className='gps '+m[1]}
 function stopPre(){clearInterval(cdT);cdT=null;if(preWatch!==null){try{navigator.geolocation.clearWatch(preWatch)}catch(e){}preWatch=null}}
 $('btnGo').onclick=()=>{
+ askNotif();
  if(!P)return;let n=3;$('btnGo').classList.add('hidden');$('btnPrepX').classList.add('hidden');
  const cd=$('pCd');cd.classList.remove('hidden');cd.textContent=n;say('3');
  cdT=setInterval(()=>{n--;if(n>0){cd.textContent=n;say(String(n))}else{const k=P;stopPre();P=null;startLive(k)}},1000);
@@ -385,7 +386,8 @@ function addPt(pt,acc){
  D.live=L;save();
 }
 const spoken=s=>{s=Math.round(s);const h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;return (h?h+' Stunden ':'')+m+' Minuten '+x+' Sekunden'};
-function liveTick(){if(!L)return;D.live=L;save();if(view==='live')drawLive(false)}
+let nTick=0;
+function liveTick(){if(!L)return;D.live=L;save();if(view==='live')drawLive(false);if(++nTick%5===0)pushNotif()}
 function renderGps(){const g=$('gpsTag');if(!L)return;const m={wait:['GPS sucht …','warn'],ok:['GPS gut','ok'],weak:['GPS schwach','warn'],off:['ohne GPS',''],sim:['Probe-Modus','warn']}[L.gps]||['',''];g.textContent=m[0];g.className='gps '+m[1]}
 function renderLive(){
  $('prepBox').classList.toggle('hidden',!!L||!P);$('liveEmpty').classList.toggle('hidden',!!L||!!P);$('liveBox').classList.toggle('hidden',!L);if(!L)return;
@@ -405,14 +407,14 @@ function drawLive(full){
 }
 function splitsHtml(sp,k){if(!sp||!sp.length)return'';const mx=Math.max(...sp),mn=Math.min(...sp);
  return `<div class="lbl" style="margin-bottom:4px">Kilometer-Zeiten</div>`+sp.map((x,i)=>`<div class="split"><span class="mono">${i+1}</span><i style="width:${30+70*(mx===mn?1:(mx-x)/(mx-mn))}%;background:${x===mn?'var(--ok)':SP[k].c}"></i><span class="mono" style="text-align:right">${fmtT(x)}</span></div>`).join('')}
-$('btnPause').onclick=()=>{if(!L)return;if(L.run){L.acc+=Date.now()-L.run;L.run=0;say('Pause')}else{L.run=Date.now();say('Weiter')}D.live=L;save();drawLive()};
+$('btnPause').onclick=()=>{if(!L)return;if(L.run){L.acc+=Date.now()-L.run;L.run=0;say('Pause')}else{L.run=Date.now();say('Weiter')}D.live=L;save();drawLive();pushNotif()};
 $('btnStop').onclick=()=>{if(!L)return;openSheet(`<h3>Training beenden?</h3><p class="mono" style="font-size:20px">${fmtT(el())} · ${km(L.dist)} km</p><div class="row"><button id="disc">Verwerfen</button><button id="cont">Weitermachen</button><button class="pri" id="sv">Speichern</button></div>`);
  $('cont').onclick=closeSheet;
  $('disc').onclick=()=>{stopAll();L=null;D.live=null;save();closeSheet();show('start')};
  $('sv').onclick=()=>{const t=el();const a={id:'a'+Date.now(),sport:L.sport,date:L.start,dur:Math.round(t),dist:Math.round(L.dist),kcal:kcal(L.sport,t),pts:thin(L.pts,600),splits:L.splits,sim:L.gps==='sim'?1:0};
   D.acts.unshift(a);stopAll();L=null;D.live=null;save();say('Training gespeichert');closeSheet();openDetail(a.id)}};
 function thin(p,n){if(p.length<=n)return p;const s=p.length/n,o=[];for(let i=0;i<p.length;i+=s)o.push(p[Math.floor(i)]);o.push(p[p.length-1]);return o}
-function stopAll(){killLiveMap();unlock();clearInterval(tick);clearInterval(sim);sim=null;if(watch!==null){try{navigator.geolocation.clearWatch(watch)}catch(e){}watch=null}try{wake?.release()}catch(e){}wake=null}
+function stopAll(){clearNotif();killLiveMap();unlock();clearInterval(tick);clearInterval(sim);sim=null;if(watch!==null){try{navigator.geolocation.clearWatch(watch)}catch(e){}watch=null}try{wake?.release()}catch(e){}wake=null}
 
 
 /* Echte Karte (OpenStreetMap über Leaflet) – im Claude-Fenster nur Linie */
@@ -538,6 +540,7 @@ $('btnSettings').onclick=()=>{
  <div class="f2"><div class="f"><label for="sW">Dein Gewicht (kg)</label><input id="sW" type="number" inputmode="decimal" value="${D.set.weight}"></div>
  <div class="f"><label for="sG">Wochenziel (km)</label><input id="sG" type="number" inputmode="decimal" value="${D.set.goal}"></div></div>
  <label class="sw"><span>Sprachansage (Start, Pause, jeder Kilometer)</span><input id="sV" type="checkbox" ${D.set.voice?'checked':''}></label>
+ <label class="sw"><span>Live-Anzeige in der Benachrichtigungsleiste</span><input id="sN" type="checkbox" ${D.set.notif?'checked':''}></label>
  <p class="lbl">Das Gewicht braucht die App nur, um die Kalorien zu schätzen.</p>
  <div class="f"><label for="sIO">Sicherung (zum Kopieren oder Einfügen)</label><textarea id="sIO" rows="3" placeholder="Hier eine Sicherung einfügen, dann „Einlesen“ drücken"></textarea></div>
  <div class="row"><button id="sCopy">Sicherung kopieren</button><button id="sIn">Einlesen</button></div>
@@ -545,13 +548,27 @@ $('btnSettings').onclick=()=>{
  <div class="row"><button id="sX">Schließen</button><button class="pri" id="sOk">Speichern</button></div>
  <div class="sig">Bayazit Sport · Kompass Apps</div>`);
  $('sX').onclick=closeSheet;
- $('sOk').onclick=()=>{D.set.weight=parseFloat($('sW').value)||80;D.set.goal=parseFloat($('sG').value)||20;D.set.voice=$('sV').checked;save();closeSheet();renderStart()};
+ $('sOk').onclick=()=>{D.set.weight=parseFloat($('sW').value)||80;D.set.goal=parseFloat($('sG').value)||20;D.set.voice=$('sV').checked;D.set.notif=$('sN').checked;if(D.set.notif)askNotif();else clearNotif();save();closeSheet();renderStart()};
  $('sCopy').onclick=async()=>{const t=JSON.stringify({acts:D.acts,set:D.set});$('sIO').value=t;try{await navigator.clipboard.writeText(t);$('sMsg').textContent='Kopiert. In eine Notiz einfügen und aufheben.'}catch(e){$('sIO').select();$('sMsg').textContent='Text ist markiert – bitte selbst kopieren.'}};
  $('sIn').onclick=()=>{try{const o=JSON.parse($('sIO').value);if(!Array.isArray(o.acts))throw 0;const ids=new Set(D.acts.map(a=>a.id));o.acts.forEach(a=>{if(!ids.has(a.id)&&SP[a.sport])D.acts.push(a)});if(o.set)D.set=Object.assign(D.set,o.set);save();$('sMsg').textContent='Eingelesen.'}catch(e){$('sMsg').textContent='Das ist keine gültige Sicherung.'}};
 };
 
 /* Installierbar machen (nur auf der eigenen Adresse) */
-if('serviceWorker' in navigator&&location.protocol==='https:'&&!location.hostname.endsWith('claude.ai')&&!location.hostname.includes('claudeusercontent')){navigator.serviceWorker.register('sw.js').catch(()=>{})}
+let swReg=null;
+if('serviceWorker' in navigator&&location.protocol==='https:'&&!/claude/i.test(location.hostname)){
+ navigator.serviceWorker.register('sw.js').then(r=>{swReg=r;if(L)pushNotif()}).catch(()=>{});
+ navigator.serviceWorker.addEventListener('message',e=>{if(e.data&&e.data.cmd==='pause'&&L)$('btnPause').click()});
+}
+/* Live-Anzeige in der Benachrichtigungsleiste */
+function askNotif(){try{if(!D.set.notif||!('Notification' in window))return;if(Notification.permission==='default')Notification.requestPermission().then(()=>pushNotif())}catch(e){}}
+async function pushNotif(){
+ try{if(!L||!swReg||!D.set.notif||Notification.permission!=='granted')return;
+  const t=el(),s=SP[L.sport],parts=[fmtT(t)];if(s.gps){parts.push(km(L.dist)+' km');parts.push(tempo(L.sport,L.dist,t))}parts.push(kcal(L.sport,t)+' kcal');
+  await swReg.showNotification((L.run?'▶ ':'⏸ ')+s.n+(L.run?'':' – Pause'),{tag:'bs-live',body:parts.join('  ·  '),icon:'icon-192.png',badge:'badge-96.png',silent:true,renotify:false,requireInteraction:true,
+   actions:[{action:'pause',title:L.run?'Pause':'Weiter'},{action:'open',title:'Öffnen'}]})
+ }catch(e){}
+}
+async function clearNotif(){try{if(!swReg)return;(await swReg.getNotifications({tag:'bs-live'})).forEach(n=>n.close())}catch(e){}}
 /* Laufendes Training nach Neuladen fortsetzen */
 if(L){beginRun();show('live')}else show('start');
 }
