@@ -133,14 +133,17 @@ nav.tabs button{position:relative}
 .map .lm{width:100%;height:100%;background:var(--bg2)}
 .recenter{position:absolute;right:10px;bottom:10px;z-index:500;width:48px;height:48px;padding:0;border-radius:14px;display:grid;place-items:center;background:var(--card)}
 .leaflet-control-attribution{font-size:10px!important}
-.lock{position:fixed;inset:0;z-index:80;background:rgba(5,8,12,.94);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;padding:20px;touch-action:none;user-select:none;-webkit-user-select:none}
+.lm.dk .leaflet-tile-pane{filter:invert(1) hue-rotate(180deg) brightness(.85) contrast(.9) saturate(.5)}
+.legend{display:flex;align-items:center;gap:8px;font-size:13px;margin:6px 2px 0}.legend span:first-child{color:#22c55e}.legend span:last-child{color:#ef4444}.legend i{flex:1;height:6px;border-radius:4px;background:linear-gradient(90deg,#22c55e,#eab308,#f97316,#ef4444)}
+.toast{position:fixed;left:12px;right:12px;top:70px;z-index:90;background:#f59e0b;color:#111;border-radius:16px;padding:14px 16px;font-size:15px;box-shadow:0 8px 24px rgba(0,0,0,.35)}
+.lock{position:fixed;inset:0;z-index:80;background:#000;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;padding:20px;touch-action:none;user-select:none;-webkit-user-select:none}
 .lock .lt{font-family:"JetBrains Mono",monospace;font-weight:800;font-size:clamp(56px,min(18vw,12vh),120px);line-height:1}
 .lock .ld{font-family:"JetBrains Mono",monospace;font-size:clamp(24px,5vh,40px);color:#ffb37a}
 .lock .lh{color:#aab6c6;font-size:15px;max-width:22em}
 .lkbtn{position:relative;width:110px;height:110px;border-radius:50%;border:0;background:#1b2430;color:#fff;display:grid;place-items:center;margin-top:16px;touch-action:none}
 .lkbtn svg.r{position:absolute;inset:0;width:110px;height:110px;transform:rotate(-90deg)}
 .ctrl3{grid-template-columns:minmax(0,1fr) minmax(0,.8fr) minmax(0,1fr)!important}
-.map svg{width:100%;height:100%}
+.map>svg{width:100%;height:100%}
 .ctrl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:14px}
 .ctrl button{min-height:64px;font-size:18px;font-weight:700;border-radius:18px}
 .stop{background:var(--bad);color:#fff;border-color:transparent}
@@ -324,7 +327,13 @@ function renderStart(){
 let L=D.live,watch=null,tick=null,wake=null,sim=null;
 const el=()=>L?(L.acc+(L.run?Date.now()-L.run:0))/1000:0;
 async function keepAwake(){try{wake=await navigator.wakeLock?.request('screen')}catch(e){}}
-document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&L&&L.run)keepAwake()});
+let hidAt=0;
+document.addEventListener('visibilitychange',()=>{
+ if(document.visibilityState==='hidden'){hidAt=Date.now();return}
+ if(L&&L.run){keepAwake();const off=(Date.now()-hidAt)/1000;
+  if(hidAt&&off>30&&SP[L.sport].gps)toast(`Der Bildschirm war ${fmtT(off)} aus. In der Zeit darf der Browser kein GPS aufzeichnen – die Strecke wird ab jetzt als gerade Linie ergänzt. Tipp: statt ausschalten lieber „Sperren“ drücken.`)}
+ hidAt=0});
+function toast(t){let e=document.getElementById('toast');if(!e){e=document.createElement('div');e.id='toast';e.className='toast';e.onclick=()=>e.remove();document.body.appendChild(e)}e.textContent=t;clearTimeout(e._t);e._t=setTimeout(()=>e.remove(),12000)}
 /* Sprachansage */
 const VO_DEF={dist:1000,time:0,pace:true,time2:true,split:true,kcal:false,voice:'',rate:1};
 D.set.vo=Object.assign({},VO_DEF,D.set.vo||{});
@@ -408,9 +417,13 @@ function onPos(p){
  addPt([c.latitude,c.longitude],c.accuracy);
 }
 function addPt(pt,acc){
- const last=L.pts[L.pts.length-1];
- if(last){const d=hav(last,pt);if(d<Math.max(3,acc*.3))return;if(d>200)return;L.dist+=d}
- L.pts.push([+pt[0].toFixed(6),+pt[1].toFixed(6)]);
+ const t=el(),last=L.pts[L.pts.length-1];
+ if(last){const d=hav(last,pt);if(d<Math.max(3,acc*.3))return;
+  const dt=Math.max(1,t-(last[2]!=null?last[2]:t-1)),vmax=SP[L.sport].sp?25:12;
+  if(d/dt>vmax)return; /* unmöglicher Sprung = GPS-Fehler */
+  if(dt>20){L.gapS=(L.gapS||0)+dt;L.gaps=(L.gaps||0)+1}
+  L.dist+=d}
+ L.pts.push([+pt[0].toFixed(6),+pt[1].toFixed(6),Math.round(t)]);
  const kmNow=Math.floor(L.dist/1000);
  if(kmNow>L.splits.length){const t=el();L.splits.push(Math.round(t-L.lastKmT));L.lastKmT=t;}
  checkAnnounce();
@@ -442,7 +455,7 @@ $('btnPause').onclick=()=>{if(!L)return;if(L.run){L.acc+=Date.now()-L.run;L.run=
 $('btnStop').onclick=()=>{if(!L)return;openSheet(`<h3>Training beenden?</h3><p class="mono" style="font-size:20px">${fmtT(el())} · ${km(L.dist)} km</p><div class="row"><button id="disc">Verwerfen</button><button id="cont">Weitermachen</button><button class="pri" id="sv">Speichern</button></div>`);
  $('cont').onclick=closeSheet;
  $('disc').onclick=()=>{stopAll();L=null;D.live=null;save();closeSheet();show('start')};
- $('sv').onclick=()=>{const t=el();const a={id:'a'+Date.now(),sport:L.sport,date:L.start,dur:Math.round(t),dist:Math.round(L.dist),kcal:kcal(L.sport,t),pts:thin(L.pts,600),splits:L.splits,sim:L.gps==='sim'?1:0};
+ $('sv').onclick=()=>{const t=el();const a={id:'a'+Date.now(),sport:L.sport,date:L.start,dur:Math.round(t),dist:Math.round(L.dist),kcal:kcal(L.sport,t),pts:thin(L.pts,600),splits:L.splits,sim:L.gps==='sim'?1:0,gaps:L.gaps||0,gapS:Math.round(L.gapS||0)};
   D.acts.unshift(a);stopAll();L=null;D.live=null;save();say('Training gespeichert');closeSheet();openDetail(a.id)}};
 function thin(p,n){if(p.length<=n)return p;const s=p.length/n,o=[];for(let i=0;i<p.length;i+=s)o.push(p[Math.floor(i)]);o.push(p[p.length-1]);return o}
 function stopAll(){setTimeout(drawRunBar,0);clearNotif();killLiveMap();unlock();clearInterval(tick);clearInterval(sim);sim=null;if(watch!==null){try{navigator.geolocation.clearWatch(watch)}catch(e){}watch=null}try{wake?.release()}catch(e){}wake=null}
@@ -452,9 +465,9 @@ function stopAll(){setTimeout(drawRunBar,0);clearNotif();killLiveMap();unlock();
 const LF=window.L,useMap=!!LF&&!/claude/i.test(location.hostname);
 let lmap=null,ltl=null,lline=null,ldot=null,lfollow=true,dmap=null,dtl=null;
 const isLight=()=>getComputedStyle(document.documentElement).colorScheme==='light';
-const tileUrl=()=>'https://{s}.basemaps.cartocdn.com/'+(isLight()?'rastertiles/voyager':'dark_all')+'/{z}/{x}/{y}{r}.png';
-const tileOpt={maxZoom:19,subdomains:'abcd',attribution:'© OpenStreetMap · © CARTO'};
-function refreshTiles(){if(ltl)ltl.setUrl(tileUrl());if(dtl)dtl.setUrl(tileUrl())}
+const tileUrl=()=>'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
+const tileOpt={maxZoom:19,attribution:'© OpenStreetMap'};
+function refreshTiles(){['lm','dm'].forEach(i=>{const e=$(i);if(e)e.classList.toggle('dk',!isLight())})}
 function initLiveMap(){
  if(!useMap||!L)return;
  if(lmap){lmap.invalidateSize();return}
@@ -462,7 +475,7 @@ function initLiveMap(){
  box.innerHTML='<div class="lm" id="lm"></div><button class="recenter" id="recenter" aria-label="Auf mich zentrieren"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="4"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg></button>';
  const start=L.cur||L.pts[L.pts.length-1]||[48.6925,12.2035];
  lmap=LF.map('lm',{zoomControl:false}).setView(start,17);lmap.attributionControl.setPrefix(false);
- ltl=LF.tileLayer(tileUrl(),tileOpt).addTo(lmap);
+ ltl=LF.tileLayer(tileUrl(),tileOpt).addTo(lmap);refreshTiles();
  lline=LF.polyline(L.pts,{color:c,weight:6,opacity:.95}).addTo(lmap);
  ldot=LF.circleMarker(start,{radius:9,color:'#fff',weight:3,fillColor:c,fillOpacity:1}).addTo(lmap);
  lfollow=true;lmap.on('dragstart',()=>{lfollow=false});
@@ -474,13 +487,30 @@ function updLiveMap(){
  if(p){ldot.setLatLng(p);if(lfollow)lmap.panTo(p,{animate:true})}
 }
 function killLiveMap(){if(lmap){lmap.remove();lmap=null;ltl=lline=ldot=null}}
+/* Geschwindigkeit & Farben wie bei Zepp */
+const spd=(m,s)=>s<1?'–':(m/1000/(s/3600)).toLocaleString('de-DE',{maximumFractionDigits:1})+' km/h';
+function maxSpd(p){if(!p||p.length<3||p[0][2]==null)return '–';let mx=0,j=0,d=0;
+ for(let i=1;i<p.length;i++){d+=hav(p[i-1],p[i]);while(j<i&&p[i][2]-p[j][2]>15){d-=hav(p[j],p[j+1]);j++}const dt=p[i][2]-p[j][2];if(dt>=8&&dt<=20){mx=Math.max(mx,d/dt)}}
+ return mx?(mx*3.6).toLocaleString('de-DE',{maximumFractionDigits:1})+' km/h':'–'}
+function speedSegs(p){
+ if(!p||p.length<3||p[0][2]==null)return null;
+ const v=[];for(let i=1;i<p.length;i++){const dt=p[i][2]-p[i-1][2];v.push(dt>0?hav(p[i-1],p[i])/dt:0)}
+ const sm=v.map((x,i)=>{let s=0,n=0;for(let k=Math.max(0,i-2);k<=Math.min(v.length-1,i+2);k++){s+=v[k];n++}return s/n});
+ const so=[...sm].sort((a,b)=>a-b),lo=so[Math.floor(so.length*.05)],hi=so[Math.floor(so.length*.95)]||lo+1;
+ const col=x=>{const f=Math.max(0,Math.min(1,(x-lo)/((hi-lo)||1)));const st=[[34,197,94],[234,179,8],[249,115,22],[239,68,68]];const q=f*3,i=Math.min(2,Math.floor(q)),r=q-i;const a=st[i],b=st[i+1];return `rgb(${a.map((c,k)=>Math.round(c+(b[k]-c)*r)).join(',')})`};
+ const out=[];for(let i=1;i<p.length;i++){const gap=p[i][2]-p[i-1][2]>20,c=gap?'#94a3b8':col(sm[i-1]),last=out[out.length-1];
+  if(last&&last.col===c&&last.gap===gap)last.ll.push([p[i][0],p[i][1]]);else out.push({col:c,gap,ll:[[p[i-1][0],p[i-1][1]],[p[i][0],p[i][1]]]})}
+ return out}
 function detailMap(pts,c){
  if(!$('dm'))return;if(dmap){dmap.remove();dmap=null}
- dmap=LF.map('dm',{zoomControl:false});dmap.attributionControl.setPrefix(false);dtl=LF.tileLayer(tileUrl(),tileOpt).addTo(dmap);
- const pl=LF.polyline(pts,{color:c,weight:6}).addTo(dmap);
+ dmap=LF.map('dm',{zoomControl:false});dmap.attributionControl.setPrefix(false);dtl=LF.tileLayer(tileUrl(),tileOpt).addTo(dmap);refreshTiles();
+ const pl=LF.polyline(pts.map(p=>[p[0],p[1]]),{opacity:0,weight:1}).addTo(dmap);
+ const seg=speedSegs(pts);
+ if(seg)seg.forEach(g=>LF.polyline(g.ll,{color:g.col,weight:6,opacity:g.gap?.45:1,dashArray:g.gap?'6 8':null}).addTo(dmap));
+ else LF.polyline(pts.map(p=>[p[0],p[1]]),{color:c,weight:6}).addTo(dmap);
  LF.circleMarker(pts[0],{radius:7,color:'#fff',weight:2,fillColor:'#22c55e',fillOpacity:1}).addTo(dmap);
  LF.circleMarker(pts[pts.length-1],{radius:7,color:'#fff',weight:2,fillColor:c,fillOpacity:1}).addTo(dmap);
- dmap.fitBounds(pl.getBounds(),{padding:[24,24]});
+ const fit=()=>{if(!dmap)return;dmap.invalidateSize();dmap.fitBounds(pl.getBounds(),{padding:[24,24]})};fit();setTimeout(fit,250);
 }
 
 /* Sperre: blockiert alle Tasten, Entsperren durch 2 Sekunden Halten */
@@ -524,8 +554,10 @@ function openDetail(id){
  openSheet(`<h3 style="display:flex;gap:10px;align-items:center"><span style="width:40px;height:40px;border-radius:12px;background:${s.c};display:grid;place-items:center;color:#fff">${svgI(a.sport)}</span>${s.n}</h3>
  <p class="lbl">${new Date(a.date).toLocaleString('de-DE',{weekday:'long',day:'2-digit',month:'long',hour:'2-digit',minute:'2-digit'})} Uhr${a.sample?' · Beispiel':''}${a.sim?' · Probe-Modus':''}${a.manual?' · nachgetragen':''}</p>
  <div class="kpis" style="margin:10px 0"><div class="kpi"><span class="lbl">Zeit</span><b>${fmtT(a.dur)}</b></div><div class="kpi"><span class="lbl">Strecke</span><b>${km(a.dist)} km</b></div><div class="kpi"><span class="lbl">kcal</span><b>${a.kcal||0}</b></div></div>
- ${a.dist?`<div class="kpi" style="margin-bottom:10px"><span class="lbl">${s.sp?'Ø Geschwindigkeit':'Ø Tempo'}</span><b>${tempo(a.sport,a.dist,a.dur)}</b></div>`:''}
- ${a.pts&&a.pts.length>1?`<div class="map" style="height:260px" id="detMap">${useMap?'<div class="lm" id="dm"></div>':routeSvg(a.pts,s.c)}</div>`:''}
+ ${a.dist?`<div class="kpis" style="margin-bottom:10px"><div class="kpi"><span class="lbl">Ø Geschw.</span><b>${spd(a.dist,a.dur)}</b></div><div class="kpi"><span class="lbl">Max. Geschw.</span><b>${maxSpd(a.pts)}</b></div><div class="kpi"><span class="lbl">Ø Tempo</span><b>${pace(a.dist,a.dur).replace(' /km','')}</b></div></div>
+ <div class="kpis" style="margin-bottom:10px"><div class="kpi"><span class="lbl">Schritte ca.</span><b>${['lauf','geh','wand'].includes(a.sport)?Math.round(a.dist/({lauf:1.05,geh:.72,wand:.7}[a.sport])).toLocaleString('de-DE'):'–'}</b></div><div class="kpi"><span class="lbl">Bewegungszeit</span><b>${fmtT(a.dur-(a.gapS||0))}</b></div><div class="kpi"><span class="lbl">GPS-Lücken</span><b>${a.gaps||0}</b></div></div>`:''}
+ ${a.gaps?`<p class="lbl" style="margin:0 0 8px">Gestrichelte Stücke: Hier war der Bildschirm aus oder die App im Hintergrund. Die Strecke dazwischen ist als gerade Linie gerechnet.</p>`:''}
+ ${a.pts&&a.pts.length>1?`<div class="map" style="height:300px" id="detMap">${useMap?'<div class="lm" id="dm"></div>':routeSvg(a.pts,s.c)}</div>${a.pts[0][2]!=null&&useMap?'<div class="legend"><span>Langsam</span><i></i><span>Schnell</span></div>':''}`:''}
  <div class="splits">${splitsHtml(a.splits,a.sport)}</div>
  <div class="row"><button id="del" style="color:var(--bad)">Löschen</button><button class="pri" id="ok">Fertig</button></div>`);
  $('ok').onclick=()=>{closeSheet();if(view==='live')show('verlauf');else show(view)};
