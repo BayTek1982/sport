@@ -5,6 +5,10 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Bayazit Sport</title>
 <meta name="claude:search" content="Eine Sport-App zum Aufzeichnen von Laufen, Gehen, Radfahren, Wandern und mehr. Man startet ein Training, sieht live Zeit, Strecke, Tempo und Kalorien und speichert es im Verlauf mit Statistik und Wochenziel. Dunkler Terminal-Look mit großen Kacheln, ähnlich wie Strava oder Runtastic.">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#0b0f14">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700;800&display=swap" rel="stylesheet">
 <style>
@@ -479,6 +483,8 @@ $('btnSettings').onclick=()=>{
  $('sIn').onclick=()=>{try{const o=JSON.parse($('sIO').value);if(!Array.isArray(o.acts))throw 0;const ids=new Set(D.acts.map(a=>a.id));o.acts.forEach(a=>{if(!ids.has(a.id)&&SP[a.sport])D.acts.push(a)});if(o.set)D.set=Object.assign(D.set,o.set);save();$('sMsg').textContent='Eingelesen.'}catch(e){$('sMsg').textContent='Das ist keine gültige Sicherung.'}};
 };
 
+/* Installierbar machen (nur auf der eigenen Adresse) */
+if('serviceWorker' in navigator&&location.protocol==='https:'&&!location.hostname.endsWith('claude.ai')&&!location.hostname.includes('claudeusercontent')){navigator.serviceWorker.register('sw.js').catch(()=>{})}
 /* Laufendes Training nach Neuladen fortsetzen */
 if(L){beginRun();show('live')}else show('start');
 }
