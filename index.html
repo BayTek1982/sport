@@ -9,6 +9,7 @@
 <meta name="theme-color" content="#0b0f14">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700;800&display=swap" rel="stylesheet">
 <style>
@@ -112,10 +113,20 @@ h2{font-size:clamp(24px,5vw,34px);margin:4px 0 14px;line-height:1.1}
 .livehead .ic svg{width:28px;height:28px}
 .gps{margin-left:auto;font-size:13px;padding:6px 10px;border-radius:99px;background:var(--bg2);color:var(--mute)}
 .gps.ok{color:var(--ok)}.gps.warn{color:#f59e0b}
-.clock{font-family:"JetBrains Mono",monospace;font-weight:800;font-size:clamp(54px,16vw,96px);line-height:1;text-align:center;margin:8px 0 14px}
+.clock{font-family:"JetBrains Mono",monospace;font-weight:800;font-size:clamp(44px,min(14vw,9vh),96px);line-height:1;text-align:center;margin:4px 0 10px}
 .lg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .lg .kpi b{font-size:clamp(20px,5vw,28px)}
-.map{margin-top:12px;height:min(38vh,300px);background:var(--bg2);border-radius:20px;border:1px solid var(--line);overflow:hidden}
+.map{position:relative;isolation:isolate;z-index:0;margin-top:12px;height:min(40vh,340px);background:var(--bg2);border-radius:20px;border:1px solid var(--line);overflow:hidden}
+.map .lm{width:100%;height:100%;background:var(--bg2)}
+.recenter{position:absolute;right:10px;bottom:10px;z-index:500;width:48px;height:48px;padding:0;border-radius:14px;display:grid;place-items:center;background:var(--card)}
+.leaflet-control-attribution{font-size:10px!important}
+.lock{position:fixed;inset:0;z-index:80;background:rgba(5,8,12,.94);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;padding:20px;touch-action:none;user-select:none;-webkit-user-select:none}
+.lock .lt{font-family:"JetBrains Mono",monospace;font-weight:800;font-size:clamp(56px,min(18vw,12vh),120px);line-height:1}
+.lock .ld{font-family:"JetBrains Mono",monospace;font-size:clamp(24px,5vh,40px);color:#ffb37a}
+.lock .lh{color:#aab6c6;font-size:15px;max-width:22em}
+.lkbtn{position:relative;width:110px;height:110px;border-radius:50%;border:0;background:#1b2430;color:#fff;display:grid;place-items:center;margin-top:16px;touch-action:none}
+.lkbtn svg.r{position:absolute;inset:0;width:110px;height:110px;transform:rotate(-90deg)}
+.ctrl3{grid-template-columns:minmax(0,1fr) minmax(0,.8fr) minmax(0,1fr)!important}
 .map svg{width:100%;height:100%}
 .ctrl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:14px}
 .ctrl button{min-height:64px;font-size:18px;font-weight:700;border-radius:18px}
@@ -152,7 +163,7 @@ h2{font-size:clamp(24px,5vw,34px);margin:4px 0 14px;line-height:1.1}
       <div class="kpi"><span class="lbl">Kalorien</span><b id="lKcal">0</b></div>
     </div>
     <div class="map" id="liveMap"></div>
-    <div class="ctrl"><button id="btnPause">Pause</button><button class="stop" id="btnStop">Beenden</button></div>
+    <div class="ctrl ctrl3"><button id="btnPause">Pause</button><button id="btnLock" aria-label="Bildschirm sperren"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg> Sperren</button><button class="stop" id="btnStop">Beenden</button></div>
     <div class="splits" id="liveSplits"></div>
   </div>
 </section>
@@ -211,6 +222,10 @@ h2{font-size:clamp(24px,5vw,34px);margin:4px 0 14px;line-height:1.1}
 </style>
 <div class="modal hidden" id="modal"><div class="sheet" id="sheet"></div></div>
 
+<div class="lock hidden" id="lock"><div class="lh" id="lkN"></div><div class="lt" id="lkT">00:00</div><div class="ld" id="lkD">0,00 km</div><div class="lh" id="lkP"></div>
+<button class="lkbtn" id="lkBtn" aria-label="Zum Entsperren gedrückt halten"><svg class="r" viewBox="0 0 110 110"><circle cx="55" cy="55" r="50" fill="none" stroke="#2a3644" stroke-width="6"/><circle id="lkRing" cx="55" cy="55" r="50" fill="none" stroke="#ff7a1a" stroke-width="6" stroke-linecap="round" stroke-dasharray="0 400"/></svg><svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></button>
+<div class="lh">Gesperrt – zum Entsperren das Schloss 2 Sekunden gedrückt halten</div></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script>
 {
 const SP={
@@ -239,7 +254,7 @@ try{
 }catch(e){}
 
 /* Farbschema */
-const setSkin=v=>{document.documentElement.dataset.skin=v;$('skin').value=v;D.set.skin=v;save()};
+const setSkin=v=>{document.documentElement.dataset.skin=v;$('skin').value=v;D.set.skin=v;save();try{refreshTiles()}catch(e){}};
 $('skin').onchange=e=>setSkin(e.target.value);
 setSkin(D.set.skin);
 
@@ -356,7 +371,7 @@ function gpsFail(){
 }
 function onPos(p){
  if(!L)return;const c=p.coords;
- L.gps=c.accuracy<=25?'ok':'weak';
+ L.gps=c.accuracy<=25?'ok':'weak';L.cur=[c.latitude,c.longitude];
  if(!L.run||c.accuracy>35)return renderGps();
  addPt([c.latitude,c.longitude],c.accuracy);
 }
@@ -376,7 +391,7 @@ function renderLive(){
  $('prepBox').classList.toggle('hidden',!!L||!P);$('liveEmpty').classList.toggle('hidden',!!L||!!P);$('liveBox').classList.toggle('hidden',!L);if(!L)return;
  const s=SP[L.sport];$('liveIc').innerHTML=svgI(L.sport,28);$('liveIc').style.background=s.c;$('liveName').textContent=s.n;
  $('lPaceL').textContent=s.sp?'Ø Geschw.':'Ø Tempo';
- $('liveMap').classList.toggle('hidden',!s.gps);drawLive(true);
+ $('liveMap').classList.toggle('hidden',!s.gps);if(s.gps&&useMap)setTimeout(initLiveMap,0);drawLive(true);
 }
 function drawLive(full){
  if(!L)return;const t=el(),s=SP[L.sport];
@@ -384,7 +399,8 @@ function drawLive(full){
  $('lPace').textContent=s.gps?tempo(L.sport,L.dist,t):'–';$('lKcal').textContent=kcal(L.sport,t);
  $('liveState').textContent=L.run?'läuft':'pausiert';$('btnPause').textContent=L.run?'Pause':'Weiter';
  renderGps();
- if(s.gps)$('liveMap').innerHTML=routeSvg(L.pts,s.c);
+ if(s.gps){if(useMap)updLiveMap();else $('liveMap').innerHTML=routeSvg(L.pts,s.c)}
+ if(!$('lock').classList.contains('hidden'))drawLock();
  $('liveSplits').innerHTML=splitsHtml(L.splits,L.sport);
 }
 function splitsHtml(sp,k){if(!sp||!sp.length)return'';const mx=Math.max(...sp),mn=Math.min(...sp);
@@ -396,7 +412,57 @@ $('btnStop').onclick=()=>{if(!L)return;openSheet(`<h3>Training beenden?</h3><p c
  $('sv').onclick=()=>{const t=el();const a={id:'a'+Date.now(),sport:L.sport,date:L.start,dur:Math.round(t),dist:Math.round(L.dist),kcal:kcal(L.sport,t),pts:thin(L.pts,600),splits:L.splits,sim:L.gps==='sim'?1:0};
   D.acts.unshift(a);stopAll();L=null;D.live=null;save();say('Training gespeichert');closeSheet();openDetail(a.id)}};
 function thin(p,n){if(p.length<=n)return p;const s=p.length/n,o=[];for(let i=0;i<p.length;i+=s)o.push(p[Math.floor(i)]);o.push(p[p.length-1]);return o}
-function stopAll(){clearInterval(tick);clearInterval(sim);sim=null;if(watch!==null){try{navigator.geolocation.clearWatch(watch)}catch(e){}watch=null}try{wake?.release()}catch(e){}wake=null}
+function stopAll(){killLiveMap();unlock();clearInterval(tick);clearInterval(sim);sim=null;if(watch!==null){try{navigator.geolocation.clearWatch(watch)}catch(e){}watch=null}try{wake?.release()}catch(e){}wake=null}
+
+
+/* Echte Karte (OpenStreetMap über Leaflet) – im Claude-Fenster nur Linie */
+const LF=window.L,useMap=!!LF&&!/claude/i.test(location.hostname);
+let lmap=null,ltl=null,lline=null,ldot=null,lfollow=true,dmap=null,dtl=null;
+const isLight=()=>getComputedStyle(document.documentElement).colorScheme==='light';
+const tileUrl=()=>'https://{s}.basemaps.cartocdn.com/'+(isLight()?'rastertiles/voyager':'dark_all')+'/{z}/{x}/{y}{r}.png';
+const tileOpt={maxZoom:19,subdomains:'abcd',attribution:'© OpenStreetMap · © CARTO'};
+function refreshTiles(){if(ltl)ltl.setUrl(tileUrl());if(dtl)dtl.setUrl(tileUrl())}
+function initLiveMap(){
+ if(!useMap||!L)return;
+ if(lmap){lmap.invalidateSize();return}
+ const c=SP[L.sport].c,box=$('liveMap');
+ box.innerHTML='<div class="lm" id="lm"></div><button class="recenter" id="recenter" aria-label="Auf mich zentrieren"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="4"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg></button>';
+ const start=L.cur||L.pts[L.pts.length-1]||[48.6925,12.2035];
+ lmap=LF.map('lm',{zoomControl:false}).setView(start,17);lmap.attributionControl.setPrefix(false);
+ ltl=LF.tileLayer(tileUrl(),tileOpt).addTo(lmap);
+ lline=LF.polyline(L.pts,{color:c,weight:6,opacity:.95}).addTo(lmap);
+ ldot=LF.circleMarker(start,{radius:9,color:'#fff',weight:3,fillColor:c,fillOpacity:1}).addTo(lmap);
+ lfollow=true;lmap.on('dragstart',()=>{lfollow=false});
+ $('recenter').onclick=()=>{lfollow=true;updLiveMap()};
+}
+function updLiveMap(){
+ if(!lmap){initLiveMap();if(!lmap)return}
+ lline.setLatLngs(L.pts);const p=(L.gps==='sim'?null:L.cur)||L.pts[L.pts.length-1];
+ if(p){ldot.setLatLng(p);if(lfollow)lmap.panTo(p,{animate:true})}
+}
+function killLiveMap(){if(lmap){lmap.remove();lmap=null;ltl=lline=ldot=null}}
+function detailMap(pts,c){
+ if(!$('dm'))return;if(dmap){dmap.remove();dmap=null}
+ dmap=LF.map('dm',{zoomControl:false});dmap.attributionControl.setPrefix(false);dtl=LF.tileLayer(tileUrl(),tileOpt).addTo(dmap);
+ const pl=LF.polyline(pts,{color:c,weight:6}).addTo(dmap);
+ LF.circleMarker(pts[0],{radius:7,color:'#fff',weight:2,fillColor:'#22c55e',fillOpacity:1}).addTo(dmap);
+ LF.circleMarker(pts[pts.length-1],{radius:7,color:'#fff',weight:2,fillColor:c,fillOpacity:1}).addTo(dmap);
+ dmap.fitBounds(pl.getBounds(),{padding:[24,24]});
+}
+
+/* Sperre: blockiert alle Tasten, Entsperren durch 2 Sekunden Halten */
+let lkHold=null,lkStart=0;
+function drawLock(){if(!L)return;const t=el();$('lkN').textContent=SP[L.sport].n+(L.run?'':' · pausiert');$('lkT').textContent=fmtT(t);$('lkD').textContent=km(L.dist)+' km';$('lkP').textContent=SP[L.sport].gps?tempo(L.sport,L.dist,t):kcal(L.sport,t)+' kcal'}
+function lockScreen(){$('lock').classList.remove('hidden');drawLock();say('Gesperrt')}
+function unlock(){$('lock').classList.add('hidden');cancelHold()}
+function cancelHold(){cancelAnimationFrame(lkHold);lkHold=null;$('lkRing').setAttribute('stroke-dasharray','0 400')}
+$('btnLock').onclick=lockScreen;
+const lk=$('lock');['click','touchstart','touchmove','contextmenu','wheel'].forEach(ev=>lk.addEventListener(ev,e=>{if(!e.target.closest('#lkBtn'))e.preventDefault();e.stopPropagation()},{passive:false}));
+$('lkBtn').addEventListener('pointerdown',e=>{e.preventDefault();try{$('lkBtn').setPointerCapture(e.pointerId)}catch(x){}cancelAnimationFrame(lkHold);lkStart=performance.now();const C=2*Math.PI*50;
+ const step=()=>{const p=Math.min(1,(performance.now()-lkStart)/2000);$('lkRing').setAttribute('stroke-dasharray',(C*p)+' 400');
+  if(p>=1){unlock();say('Entsperrt');return}lkHold=requestAnimationFrame(step)};lkHold=requestAnimationFrame(step)});
+['pointerup','pointercancel'].forEach(ev=>$('lkBtn').addEventListener(ev,()=>{if(lkHold)cancelHold()}));
+$('lkBtn').addEventListener('contextmenu',e=>e.preventDefault());
 
 /* Verlauf */
 let filt='alle';
@@ -414,10 +480,11 @@ function openDetail(id){
  <p class="lbl">${new Date(a.date).toLocaleString('de-DE',{weekday:'long',day:'2-digit',month:'long',hour:'2-digit',minute:'2-digit'})} Uhr${a.sample?' · Beispiel':''}${a.sim?' · Probe-Modus':''}${a.manual?' · nachgetragen':''}</p>
  <div class="kpis" style="margin:10px 0"><div class="kpi"><span class="lbl">Zeit</span><b>${fmtT(a.dur)}</b></div><div class="kpi"><span class="lbl">Strecke</span><b>${km(a.dist)} km</b></div><div class="kpi"><span class="lbl">kcal</span><b>${a.kcal||0}</b></div></div>
  ${a.dist?`<div class="kpi" style="margin-bottom:10px"><span class="lbl">${s.sp?'Ø Geschwindigkeit':'Ø Tempo'}</span><b>${tempo(a.sport,a.dist,a.dur)}</b></div>`:''}
- ${a.pts&&a.pts.length>1?`<div class="map" style="height:240px">${routeSvg(a.pts,s.c)}</div>`:''}
+ ${a.pts&&a.pts.length>1?`<div class="map" style="height:260px" id="detMap">${useMap?'<div class="lm" id="dm"></div>':routeSvg(a.pts,s.c)}</div>`:''}
  <div class="splits">${splitsHtml(a.splits,a.sport)}</div>
  <div class="row"><button id="del" style="color:var(--bad)">Löschen</button><button class="pri" id="ok">Fertig</button></div>`);
  $('ok').onclick=()=>{closeSheet();if(view==='live')show('verlauf');else show(view)};
+ if(useMap&&a.pts&&a.pts.length>1)setTimeout(()=>detailMap(a.pts,s.c),50);
  $('del').onclick=()=>{$('del').textContent='Wirklich löschen?';$('del').onclick=()=>{D.acts=D.acts.filter(x=>x.id!==id);save();closeSheet();show(view==='live'?'verlauf':view)}};
 }
 
@@ -445,7 +512,7 @@ function renderStats(){
 
 /* Fenster */
 function openSheet(h){$('sheet').innerHTML=h;$('modal').classList.remove('hidden');confirmSheet=true}
-function closeSheet(){$('modal').classList.add('hidden');confirmSheet=false}
+function closeSheet(){$('modal').classList.add('hidden');confirmSheet=false;if(dmap){dmap.remove();dmap=null}}
 $('modal').onclick=e=>{if(e.target.id==='modal')closeSheet()};
 
 /* Nachtragen */
