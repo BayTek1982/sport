@@ -58,9 +58,22 @@ nav.tabs svg{width:22px;height:22px}
 h2{font-size:clamp(24px,5vw,34px);margin:4px 0 14px;line-height:1.1}
 .sub{color:var(--mute);margin:-8px 0 16px;font-size:15px}
 </style>
+<style>
+.runbar{position:fixed;left:10px;right:10px;bottom:calc(72px + env(safe-area-inset-bottom));z-index:31;display:flex;align-items:center;gap:12px;padding:10px 14px;border-radius:18px;border:0;color:#fff;text-align:left;box-shadow:0 8px 24px rgba(0,0,0,.35);min-height:64px}
+.runbar .ic{width:42px;height:42px;border-radius:12px;background:rgba(0,0,0,.22);display:grid;place-items:center;flex:none}
+.runbar b{font-family:"JetBrains Mono",monospace;font-size:18px;display:block}
+.runbar small{opacity:.9;font-size:13px}
+.runbar .t{margin-left:auto;font-family:"JetBrains Mono",monospace;font-weight:800;font-size:22px}
+.runbar .dot{width:10px;height:10px;border-radius:50%;background:#fff;flex:none;animation:pl 1.2s infinite}
+@keyframes pl{50%{opacity:.25}}
+body.hasrun{padding-bottom:160px}
+nav.tabs button .live{position:absolute;top:10px;margin-left:22px;width:9px;height:9px;border-radius:50%;background:var(--bad);animation:pl 1.2s infinite}
+nav.tabs button{position:relative}
+</style>
+<button class="runbar hidden" id="runBar" aria-label="Zum laufenden Training"><span class="dot" id="rbDot"></span><span class="ic" id="rbIc"></span><span><b id="rbName"></b><small id="rbSub"></small></span><span class="t" id="rbT">00:00</span></button>
 <nav class="tabs" id="tabs">
   <button data-v="start" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 11l9-7 9 7v9H3z"/></svg>Start</button>
-  <button data-v="live"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/></svg>Training</button>
+  <button data-v="live"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/></svg><span class="live hidden" id="tabDot"></span>Training</button>
   <button data-v="verlauf"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg>Verlauf</button>
   <button data-v="stats"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 20V10M12 20V4M19 20v-7"/></svg>Statistik</button>
 </nav>
@@ -296,7 +309,7 @@ if(!D.acts.length&&!D.sampleDone){
 
 /* Ansichten */
 let view='start';
-function show(v){if(v!=='live'&&P){stopPre();P=null}view=v;['start','live','verlauf','stats'].forEach(x=>$('v-'+x).classList.toggle('hidden',x!==v));
+function show(v){if(v!=='live'&&P){stopPre();P=null}view=v;setTimeout(drawRunBar,0);['start','live','verlauf','stats'].forEach(x=>$('v-'+x).classList.toggle('hidden',x!==v));
  document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));
  if(v==='start')renderStart();if(v==='verlauf')renderList();if(v==='stats')renderStats();if(v==='live')renderLive();window.scrollTo(0,0)}
 document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>show(b.dataset.v));
@@ -387,7 +400,7 @@ function addPt(pt,acc){
 }
 const spoken=s=>{s=Math.round(s);const h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;return (h?h+' Stunden ':'')+m+' Minuten '+x+' Sekunden'};
 let nTick=0;
-function liveTick(){if(!L)return;D.live=L;save();if(view==='live')drawLive(false);if(++nTick%5===0)pushNotif()}
+function liveTick(){if(!L)return;D.live=L;save();if(view==='live')drawLive(false);drawRunBar();if(++nTick%5===0)pushNotif()}
 function renderGps(){const g=$('gpsTag');if(!L)return;const m={wait:['GPS sucht …','warn'],ok:['GPS gut','ok'],weak:['GPS schwach','warn'],off:['ohne GPS',''],sim:['Probe-Modus','warn']}[L.gps]||['',''];g.textContent=m[0];g.className='gps '+m[1]}
 function renderLive(){
  $('prepBox').classList.toggle('hidden',!!L||!P);$('liveEmpty').classList.toggle('hidden',!!L||!!P);$('liveBox').classList.toggle('hidden',!L);if(!L)return;
@@ -414,7 +427,7 @@ $('btnStop').onclick=()=>{if(!L)return;openSheet(`<h3>Training beenden?</h3><p c
  $('sv').onclick=()=>{const t=el();const a={id:'a'+Date.now(),sport:L.sport,date:L.start,dur:Math.round(t),dist:Math.round(L.dist),kcal:kcal(L.sport,t),pts:thin(L.pts,600),splits:L.splits,sim:L.gps==='sim'?1:0};
   D.acts.unshift(a);stopAll();L=null;D.live=null;save();say('Training gespeichert');closeSheet();openDetail(a.id)}};
 function thin(p,n){if(p.length<=n)return p;const s=p.length/n,o=[];for(let i=0;i<p.length;i+=s)o.push(p[Math.floor(i)]);o.push(p[p.length-1]);return o}
-function stopAll(){clearNotif();killLiveMap();unlock();clearInterval(tick);clearInterval(sim);sim=null;if(watch!==null){try{navigator.geolocation.clearWatch(watch)}catch(e){}watch=null}try{wake?.release()}catch(e){}wake=null}
+function stopAll(){setTimeout(drawRunBar,0);clearNotif();killLiveMap();unlock();clearInterval(tick);clearInterval(sim);sim=null;if(watch!==null){try{navigator.geolocation.clearWatch(watch)}catch(e){}watch=null}try{wake?.release()}catch(e){}wake=null}
 
 
 /* Echte Karte (OpenStreetMap über Leaflet) – im Claude-Fenster nur Linie */
@@ -465,6 +478,18 @@ $('lkBtn').addEventListener('pointerdown',e=>{e.preventDefault();try{$('lkBtn').
   if(p>=1){unlock();say('Entsperrt');return}lkHold=requestAnimationFrame(step)};lkHold=requestAnimationFrame(step)});
 ['pointerup','pointercancel'].forEach(ev=>$('lkBtn').addEventListener(ev,()=>{if(lkHold)cancelHold()}));
 $('lkBtn').addEventListener('contextmenu',e=>e.preventDefault());
+
+/* Laufendes Training auf allen Seiten anzeigen */
+function drawRunBar(){
+ const on=!!L&&view!=='live';
+ $('runBar').classList.toggle('hidden',!on);$('tabDot').classList.toggle('hidden',!L);document.body.classList.toggle('hasrun',on);
+ if(!on)return;const s=SP[L.sport],t=el();
+ $('runBar').style.background=s.c;$('rbIc').innerHTML=svgI(L.sport,26);$('rbName').textContent=s.n+(L.run?' läuft':' – Pause');
+ $('rbSub').textContent=s.gps?km(L.dist)+' km · antippen zum Öffnen':kcal(L.sport,t)+' kcal · antippen zum Öffnen';
+ $('rbT').textContent=fmtT(t);$('rbDot').style.display=L.run?'':'none';
+}
+$('runBar').onclick=()=>show('live');
+$('btnPause').addEventListener('click',drawRunBar);
 
 /* Verlauf */
 let filt='alle';
