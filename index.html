@@ -295,17 +295,8 @@ function routeSvg(pts,col,w=300,h=300,pad=16){
 
 /* Beispieldaten beim ersten Öffnen */
 function sampleRoute(lat,lon,len,n){const p=[];for(let i=0;i<n;i++){const a=i/n*Math.PI*2;p.push([lat+Math.sin(a)*len*.6+Math.sin(a*3)*len*.1,lon+Math.cos(a)*len+Math.cos(a*2)*len*.15])}return p}
-if(!D.acts.length&&!D.sampleDone){
- const now=Date.now(),day=864e5;
- D.acts=[
-  {id:'s1',sport:'lauf',date:now-day*1,dur:1860,dist:5120,pts:sampleRoute(48.69,12.20,.008,60),splits:[372,365,360,358,356],sample:1},
-  {id:'s2',sport:'rad',date:now-day*2,dur:3600,dist:24300,pts:sampleRoute(48.70,12.18,.03,80),splits:[],sample:1},
-  {id:'s3',sport:'geh',date:now-day*4,dur:2700,dist:3600,pts:sampleRoute(48.69,12.21,.006,50),splits:[],sample:1},
-  {id:'s4',sport:'kraft',date:now-day*5,dur:2400,dist:0,pts:[],splits:[],sample:1}
- ];
- D.acts.forEach(a=>a.kcal=kcal(a.sport,a.dur));
- D.sampleDone=1;save();
-}
+/* Beispiel-Trainings entfernen – es zählen nur echte Trainings */
+if(D.acts.some(a=>a.sample)){D.acts=D.acts.filter(a=>!a.sample);save()}
 
 /* Ansichten */
 let view='start';
