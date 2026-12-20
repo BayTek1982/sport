@@ -325,7 +325,34 @@ let L=D.live,watch=null,tick=null,wake=null,sim=null;
 const el=()=>L?(L.acc+(L.run?Date.now()-L.run:0))/1000:0;
 async function keepAwake(){try{wake=await navigator.wakeLock?.request('screen')}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&L&&L.run)keepAwake()});
-function say(t){if(!D.set.voice||!window.speechSynthesis)return;try{const u=new SpeechSynthesisUtterance(t);u.lang='de-DE';speechSynthesis.speak(u)}catch(e){}}
+/* Sprachansage */
+const VO_DEF={dist:1000,time:0,pace:true,time2:true,split:true,kcal:false,voice:'',rate:1};
+D.set.vo=Object.assign({},VO_DEF,D.set.vo||{});
+let VOICES=[];
+const FEM=/anna|petra|helena|katja|hedda|marlene|vicki|sabine|steffi|female|frau|weiblich|google deutsch|de-de-x-.*(nfh|deb|deg)|seraphina|amala|katja|elke|louisa|tanja/i;
+function loadVoices(){try{VOICES=speechSynthesis.getVoices().filter(v=>/^de/i.test(v.lang))}catch(e){VOICES=[]}}
+if(window.speechSynthesis){loadVoices();try{speechSynthesis.onvoiceschanged=loadVoices}catch(e){}}
+function pickVoice(){if(!VOICES.length)loadVoices();return VOICES.find(v=>v.name===D.set.vo.voice)||VOICES.find(v=>FEM.test(v.name))||VOICES[0]||null}
+function say(t,force){if((!D.set.voice&&!force)||!window.speechSynthesis)return;try{const u=new SpeechSynthesisUtterance(t);u.lang='de-DE';const v=pickVoice();if(v)u.voice=v;u.rate=D.set.vo.rate||1;speechSynthesis.speak(u)}catch(e){}}
+const sNum=(n,d=1)=>n.toLocaleString('de-DE',{maximumFractionDigits:d});
+function sDist(m){return m<1000?Math.round(m)+' Meter':(m%1000<50?sNum(Math.round(m/1000),0)+(Math.round(m/1000)===1?' Kilometer':' Kilometer'):sNum(m/1000,2)+' Kilometer')}
+function sPace(m,s){if(m<50)return '';const p=Math.round(s/(m/1000)),mi=Math.floor(p/60),se=p%60;return mi+' Minuten '+(se?se+' ':'')+'pro Kilometer'}
+function sSpeed(m,s){if(s<1)return '';return sNum(m/1000/(s/3600))+' Kilometer pro Stunde'}
+function announce(why){
+ if(!L||!D.set.voice)return;const o=D.set.vo,s=SP[L.sport],t=el(),parts=[];
+ if(why==='time')parts.push(spoken(t)+' unterwegs');
+ if(s.gps)parts.push(why==='time'?sDist(L.dist):sDist(L.dist)+' geschafft');
+ if(o.time2&&why!=='time')parts.push('Zeit '+spoken(t));
+ if(o.pace&&s.gps&&L.dist>=50)parts.push((s.sp?'Durchschnitt ':'Durchschnittstempo ')+(s.sp?sSpeed(L.dist,t):sPace(L.dist,t)));
+ if(o.split&&s.gps){const dd=L.dist-(L.segD||0),dt=t-(L.segT||0);if(dd>=50&&(L.segD||L.segT))parts.push('Letzter Abschnitt '+(s.sp?sSpeed(dd,dt):sPace(dd,dt)))}
+ if(o.kcal)parts.push(kcal(L.sport,t)+' Kilokalorien');
+ L.segD=L.dist;L.segT=t;say(parts.join('. ')+'.');
+}
+function checkAnnounce(){
+ if(!L||!L.run)return;const o=D.set.vo,t=el();
+ if(o.dist&&SP[L.sport].gps){const n=Math.floor(L.dist/o.dist);if(n>(L.nD||0)){L.nD=n;announce('dist');return}}
+ if(o.time){const n=Math.floor(t/(o.time*60));if(n>(L.nT||0)){L.nT=n;announce('time')}}
+}
 
 /* Bereit-Bildschirm: erst Sportart wählen, dann Start drücken */
 let P=null,preWatch=null,cdT=null;
@@ -385,13 +412,13 @@ function addPt(pt,acc){
  if(last){const d=hav(last,pt);if(d<Math.max(3,acc*.3))return;if(d>200)return;L.dist+=d}
  L.pts.push([+pt[0].toFixed(6),+pt[1].toFixed(6)]);
  const kmNow=Math.floor(L.dist/1000);
- if(kmNow>L.splits.length){const t=el();L.splits.push(Math.round(t-L.lastKmT));L.lastKmT=t;
-  say(`${kmNow} Kilometer. Zeit ${spoken(t)}. Letzter Kilometer ${spoken(L.splits[L.splits.length-1])}.`)}
+ if(kmNow>L.splits.length){const t=el();L.splits.push(Math.round(t-L.lastKmT));L.lastKmT=t;}
+ checkAnnounce();
  D.live=L;save();
 }
-const spoken=s=>{s=Math.round(s);const h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;return (h?h+' Stunden ':'')+m+' Minuten '+x+' Sekunden'};
+const spoken=s=>{s=Math.round(s);const h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;return [h?h+(h===1?' Stunde':' Stunden'):'',m?m+(m===1?' Minute':' Minuten'):'',x||(!h&&!m)?x+(x===1?' Sekunde':' Sekunden'):''].filter(Boolean).join(' ')};
 let nTick=0;
-function liveTick(){if(!L)return;D.live=L;save();if(view==='live')drawLive(false);drawRunBar();if(++nTick%5===0)pushNotif()}
+function liveTick(){if(!L)return;checkAnnounce();D.live=L;save();if(view==='live')drawLive(false);drawRunBar();if(++nTick%5===0)pushNotif()}
 function renderGps(){const g=$('gpsTag');if(!L)return;const m={wait:['GPS sucht …','warn'],ok:['GPS gut','ok'],weak:['GPS schwach','warn'],off:['ohne GPS',''],sim:['Probe-Modus','warn']}[L.gps]||['',''];g.textContent=m[0];g.className='gps '+m[1]}
 function renderLive(){
  $('prepBox').classList.toggle('hidden',!!L||!P);$('liveEmpty').classList.toggle('hidden',!!L||!!P);$('liveBox').classList.toggle('hidden',!L);if(!L)return;
@@ -555,7 +582,17 @@ $('btnSettings').onclick=()=>{
  openSheet(`<h3>Einstellungen</h3>
  <div class="f2"><div class="f"><label for="sW">Dein Gewicht (kg)</label><input id="sW" type="number" inputmode="decimal" value="${D.set.weight}"></div>
  <div class="f"><label for="sG">Wochenziel (km)</label><input id="sG" type="number" inputmode="decimal" value="${D.set.goal}"></div></div>
- <label class="sw"><span>Sprachansage (Start, Pause, jeder Kilometer)</span><input id="sV" type="checkbox" ${D.set.voice?'checked':''}></label>
+ <div class="panel" style="padding:14px;margin-bottom:12px">
+ <label class="sw" style="margin-bottom:8px"><span class="mono" style="font-weight:700">Sprachansage</span><input id="sV" type="checkbox" ${D.set.voice?'checked':''}></label>
+ <div class="f2"><div class="f"><label for="vD">Nach Strecke</label><select id="vD">${[[0,'Aus'],[500,'alle 500 m'],[1000,'jeder Kilometer'],[2000,'alle 2 km'],[5000,'alle 5 km']].map(x=>`<option value="${x[0]}" ${D.set.vo.dist==x[0]?'selected':''}>${x[1]}</option>`).join('')}</select></div>
+ <div class="f"><label for="vT">Nach Zeit</label><select id="vT">${[[0,'Aus'],[5,'alle 5 Minuten'],[10,'alle 10 Minuten'],[15,'alle 15 Minuten'],[30,'alle 30 Minuten']].map(x=>`<option value="${x[0]}" ${D.set.vo.time==x[0]?'selected':''}>${x[1]}</option>`).join('')}</select></div></div>
+ <div class="lbl" style="margin:2px 0 6px">Was soll gesagt werden?</div>
+ ${[['time2','Gesamtzeit'],['pace','Durchschnittstempo (beim Rad: km/h)'],['split','Tempo im letzten Abschnitt'],['kcal','Kalorien']].map(x=>`<label class="sw" style="margin-bottom:6px"><span>${x[1]}</span><input id="v_${x[0]}" type="checkbox" ${D.set.vo[x[0]]?'checked':''}></label>`).join('')}
+ <div class="lbl" style="margin:-2px 0 10px">Strecke wird immer gesagt.</div>
+ <div class="f"><label for="vV">Stimme</label><select id="vV"><option value="">Automatisch (Frauenstimme, wenn vorhanden)</option>${(loadVoices(),VOICES).map(v=>`<option value="${esc(v.name)}" ${D.set.vo.voice===v.name?'selected':''}>${esc(v.name)}</option>`).join('')}</select></div>
+ <div class="f"><label for="vR">Sprechtempo: <b id="vRt">${sNum(D.set.vo.rate,2)}</b></label><input id="vR" type="range" min="0.7" max="1.4" step="0.05" value="${D.set.vo.rate}" style="padding:0"></div>
+ <button id="vTest" style="width:100%">▶ Probe anhören</button>
+ </div>
  <label class="sw"><span>Live-Anzeige in der Benachrichtigungsleiste</span><input id="sN" type="checkbox" ${D.set.notif?'checked':''}></label>
  <p class="lbl">Das Gewicht braucht die App nur, um die Kalorien zu schätzen.</p>
  <div class="f"><label for="sIO">Sicherung (zum Kopieren oder Einfügen)</label><textarea id="sIO" rows="3" placeholder="Hier eine Sicherung einfügen, dann „Einlesen“ drücken"></textarea></div>
@@ -564,7 +601,10 @@ $('btnSettings').onclick=()=>{
  <div class="row"><button id="sX">Schließen</button><button class="pri" id="sOk">Speichern</button></div>
  <div class="sig">Bayazit Sport · Kompass Apps</div>`);
  $('sX').onclick=closeSheet;
- $('sOk').onclick=()=>{D.set.weight=parseFloat($('sW').value)||80;D.set.goal=parseFloat($('sG').value)||20;D.set.voice=$('sV').checked;D.set.notif=$('sN').checked;if(D.set.notif)askNotif();else clearNotif();save();closeSheet();renderStart()};
+ const readVo=()=>{const o=D.set.vo;o.dist=+$('vD').value;o.time=+$('vT').value;['time2','pace','split','kcal'].forEach(k=>o[k]=$('v_'+k).checked);o.voice=$('vV').value;o.rate=+$('vR').value};
+ $('vR').oninput=()=>{$('vRt').textContent=sNum(+$('vR').value,2)};
+ $('vTest').onclick=()=>{readVo();try{speechSynthesis.cancel()}catch(e){}say('1 Kilometer geschafft. Zeit 6 Minuten 12 Sekunden. Durchschnittstempo 6 Minuten 12 pro Kilometer. Letzter Abschnitt 5 Minuten 58 pro Kilometer.',true)};
+ $('sOk').onclick=()=>{D.set.weight=parseFloat($('sW').value)||80;D.set.goal=parseFloat($('sG').value)||20;D.set.voice=$('sV').checked;readVo();D.set.notif=$('sN').checked;if(D.set.notif)askNotif();else clearNotif();save();closeSheet();renderStart()};
  $('sCopy').onclick=async()=>{const t=JSON.stringify({acts:D.acts,set:D.set});$('sIO').value=t;try{await navigator.clipboard.writeText(t);$('sMsg').textContent='Kopiert. In eine Notiz einfügen und aufheben.'}catch(e){$('sIO').select();$('sMsg').textContent='Text ist markiert – bitte selbst kopieren.'}};
  $('sIn').onclick=()=>{try{const o=JSON.parse($('sIO').value);if(!Array.isArray(o.acts))throw 0;const ids=new Set(D.acts.map(a=>a.id));o.acts.forEach(a=>{if(!ids.has(a.id)&&SP[a.sport])D.acts.push(a)});if(o.set)D.set=Object.assign(D.set,o.set);save();$('sMsg').textContent='Eingelesen.'}catch(e){$('sMsg').textContent='Das ist keine gültige Sicherung.'}};
 };
