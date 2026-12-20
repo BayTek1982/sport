@@ -86,7 +86,7 @@ h2{font-size:clamp(24px,5vw,34px);margin:4px 0 14px;line-height:1.1}
 <main class="wrap">
 <section class="view" id="v-start">
   <h2>Was machst du heute?</h2>
-  <p class="sub">Sportart antippen – das Training startet sofort.</p>
+  <p class="sub">Sportart wählen, dann auf Start drücken.</p>
   <div class="hero">
     <div class="panel ring">
       <svg id="goalRing" width="120" height="120" viewBox="0 0 120 120"></svg>
@@ -121,8 +121,24 @@ h2{font-size:clamp(24px,5vw,34px);margin:4px 0 14px;line-height:1.1}
 .split{display:grid;grid-template-columns:3em minmax(0,1fr) 5.5em;gap:8px;align-items:center;font-size:14px;padding:4px 0}
 .split i{display:block;height:10px;border-radius:6px;background:var(--acc)}
 </style>
+<style>
+.prep{text-align:center;padding:10px 0}
+.prep .pic{width:min(96px,13vh);height:min(96px,13vh);border-radius:26px;margin:4px auto 10px;display:grid;place-items:center;color:#fff}
+.prep .pic svg{width:64px;height:64px}
+.prep h2{margin-bottom:6px}
+.go{width:min(220px,60vw,32vh);height:min(220px,60vw,32vh);border-radius:50%;margin:16px auto 12px;display:grid;place-items:center;font-family:"JetBrains Mono",monospace;font-weight:800;font-size:clamp(30px,6vh,56px);color:#fff;border:0;box-shadow:0 0 0 10px color-mix(in srgb,var(--c) 25%,transparent)}
+.cd{font-family:"JetBrains Mono",monospace;font-weight:800;font-size:clamp(90px,30vw,160px);line-height:1;margin:40px 0}
+</style>
 <section class="view hidden" id="v-live">
   <div id="liveEmpty" class="empty"><h2>Kein Training aktiv</h2><p>Geh auf „Start“ und wähle eine Sportart.</p></div>
+  <div id="prepBox" class="prep hidden">
+    <div class="pic" id="pPic"></div>
+    <h2 id="pName"></h2>
+    <span class="gps" id="pGps" style="margin:0"></span>
+    <button class="go" id="btnGo">START</button>
+    <div class="cd hidden" id="pCd">3</div>
+    <button id="btnPrepX">Andere Sportart</button>
+  </div>
   <div id="liveBox" class="hidden">
     <div class="livehead"><div class="ic" id="liveIc"></div><div><b class="mono" id="liveName" style="font-size:20px"></b><div class="lbl" id="liveState">läuft</div></div><span class="gps" id="gpsTag">GPS …</span></div>
     <div class="clock" id="liveClock">00:00</div>
@@ -261,14 +277,14 @@ if(!D.acts.length&&!D.sampleDone){
 
 /* Ansichten */
 let view='start';
-function show(v){view=v;['start','live','verlauf','stats'].forEach(x=>$('v-'+x).classList.toggle('hidden',x!==v));
+function show(v){if(v!=='live'&&P){stopPre();P=null}view=v;['start','live','verlauf','stats'].forEach(x=>$('v-'+x).classList.toggle('hidden',x!==v));
  document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));
  if(v==='start')renderStart();if(v==='verlauf')renderList();if(v==='stats')renderStats();if(v==='live')renderLive();window.scrollTo(0,0)}
 document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>show(b.dataset.v));
 
 function renderStart(){
  $('sportGrid').innerHTML=Object.entries(SP).map(([k,s])=>`<button class="tile" data-s="${k}" style="--c:${s.c}"><span class="ic">${svgI(k)}</span><span><b>${s.n}</b><small>${s.gps?'mit GPS-Strecke':'Zeit & Kalorien'}</small></span></button>`).join('');
- document.querySelectorAll('#sportGrid .tile').forEach(t=>t.onclick=()=>startLive(t.dataset.s));
+ document.querySelectorAll('#sportGrid .tile').forEach(t=>t.onclick=()=>prepare(t.dataset.s));
  const ws=weekStart(),w=D.acts.filter(a=>a.date>=ws);
  const dist=w.reduce((a,b)=>a+b.dist,0),dur=w.reduce((a,b)=>a+b.dur,0),kc=w.reduce((a,b)=>a+(b.kcal||0),0);
  const g=D.set.goal*1000,pr=Math.min(1,dist/g),r=50,C=2*Math.PI*r;
@@ -288,6 +304,27 @@ async function keepAwake(){try{wake=await navigator.wakeLock?.request('screen')}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&L&&L.run)keepAwake()});
 function say(t){if(!D.set.voice||!window.speechSynthesis)return;try{const u=new SpeechSynthesisUtterance(t);u.lang='de-DE';speechSynthesis.speak(u)}catch(e){}}
 
+/* Bereit-Bildschirm: erst Sportart wählen, dann Start drücken */
+let P=null,preWatch=null,cdT=null;
+function prepare(k){
+ if(L)return askReplace(k);
+ P=k;stopPre();const s=SP[k];
+ $('pPic').innerHTML=svgI(k,64);$('pPic').style.background=s.c;$('pName').textContent=s.n;
+ $('btnGo').style.background=s.c;$('btnGo').style.setProperty('--c',s.c);
+ $('btnGo').classList.remove('hidden');$('pCd').classList.add('hidden');$('btnPrepX').classList.remove('hidden');
+ if(s.gps){setPre('wait');try{if(!navigator.geolocation)throw 0;preWatch=navigator.geolocation.watchPosition(p=>setPre(p.coords.accuracy<=25?'ok':'weak'),()=>setPre('sim'),{enableHighAccuracy:true,maximumAge:0,timeout:20000})}catch(e){setPre('sim')}}
+ else setPre('off');
+ show('live');
+}
+function setPre(g){const m={wait:['GPS sucht …','warn'],ok:['GPS gut – bereit','ok'],weak:['GPS schwach – kurz warten','warn'],off:['ohne GPS',''],sim:['kein GPS – Probe-Modus','warn']}[g];$('pGps').textContent=m[0];$('pGps').className='gps '+m[1]}
+function stopPre(){clearInterval(cdT);cdT=null;if(preWatch!==null){try{navigator.geolocation.clearWatch(preWatch)}catch(e){}preWatch=null}}
+$('btnGo').onclick=()=>{
+ if(!P)return;let n=3;$('btnGo').classList.add('hidden');$('btnPrepX').classList.add('hidden');
+ const cd=$('pCd');cd.classList.remove('hidden');cd.textContent=n;say('3');
+ cdT=setInterval(()=>{n--;if(n>0){cd.textContent=n;say(String(n))}else{const k=P;stopPre();P=null;startLive(k)}},1000);
+};
+$('btnPrepX').onclick=()=>{stopPre();P=null;show('start')};
+
 function startLive(k){
  if(L)return askReplace(k);
  L={sport:k,start:Date.now(),acc:0,run:Date.now(),pts:[],dist:0,splits:[],lastKmT:0,gps:SP[k].gps?'wait':'off'};
@@ -295,7 +332,7 @@ function startLive(k){
 }
 let confirmSheet=false;
 function askReplace(k){openSheet(`<h3>Training läuft schon</h3><p>Es läuft noch ${esc(SP[L.sport].n)}. Willst du es verwerfen und neu starten?</p><div class="row"><button id="no">Nein</button><button class="pri" id="yes">Ja, neu starten</button></div>`);
- $('no').onclick=closeSheet;$('yes').onclick=()=>{stopAll();L=null;closeSheet();startLive(k)}}
+ $('no').onclick=closeSheet;$('yes').onclick=()=>{stopAll();L=null;closeSheet();prepare(k)}}
 function beginRun(){
  clearInterval(tick);tick=setInterval(liveTick,1000);keepAwake();
  if(SP[L.sport].gps)startGps();
@@ -332,7 +369,7 @@ const spoken=s=>{s=Math.round(s);const h=Math.floor(s/3600),m=Math.floor(s%3600/
 function liveTick(){if(!L)return;D.live=L;save();if(view==='live')drawLive(false)}
 function renderGps(){const g=$('gpsTag');if(!L)return;const m={wait:['GPS sucht …','warn'],ok:['GPS gut','ok'],weak:['GPS schwach','warn'],off:['ohne GPS',''],sim:['Probe-Modus','warn']}[L.gps]||['',''];g.textContent=m[0];g.className='gps '+m[1]}
 function renderLive(){
- $('liveEmpty').classList.toggle('hidden',!!L);$('liveBox').classList.toggle('hidden',!L);if(!L)return;
+ $('prepBox').classList.toggle('hidden',!!L||!P);$('liveEmpty').classList.toggle('hidden',!!L||!!P);$('liveBox').classList.toggle('hidden',!L);if(!L)return;
  const s=SP[L.sport];$('liveIc').innerHTML=svgI(L.sport,28);$('liveIc').style.background=s.c;$('liveName').textContent=s.n;
  $('lPaceL').textContent=s.sp?'Ø Geschw.':'Ø Tempo';
  $('liveMap').classList.toggle('hidden',!s.gps);drawLive(true);
