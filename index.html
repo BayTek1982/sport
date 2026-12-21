@@ -115,6 +115,7 @@ nav.tabs button{position:relative}
   <div class="grid" id="sportGrid"></div>
   <div class="row">
     <button id="btnManual">+ Training nachtragen</button>
+    <button id="btnImport">Zepp / GPX importieren</button><input type="file" id="impFile" accept=".fit,.tcx,.gpx,application/octet-stream,application/gpx+xml,application/xml,text/xml" multiple hidden>
     <button id="btnSettings">Einstellungen</button>
   </div>
   <p class="note" id="sampleNote"></p>
@@ -220,6 +221,7 @@ nav.tabs button{position:relative}
     <div class="panel"><div class="lbl" style="margin-bottom:6px">Gesamt nach Sportart</div><div id="perSport"></div></div>
     <div class="panel"><div class="lbl" style="margin-bottom:6px">Deine Rekorde</div><div id="records"></div></div>
   </div>
+  <div class="two" id="periodKpis"></div>
   <div class="panel" style="margin-top:12px"><div class="lbl">Insgesamt</div><div class="kpis" id="allKpis" style="margin-top:8px"></div></div>
 </section>
 </main>
@@ -414,16 +416,16 @@ function onPos(p){
  if(!L)return;const c=p.coords;
  L.gps=c.accuracy<=25?'ok':'weak';L.cur=[c.latitude,c.longitude];
  if(!L.run||c.accuracy>35)return renderGps();
- addPt([c.latitude,c.longitude],c.accuracy);
+ addPt([c.latitude,c.longitude],c.accuracy,c.altitude);
 }
-function addPt(pt,acc){
+function addPt(pt,acc,alt){
  const t=el(),last=L.pts[L.pts.length-1];
  if(last){const d=hav(last,pt);if(d<Math.max(3,acc*.3))return;
   const dt=Math.max(1,t-(last[2]!=null?last[2]:t-1)),vmax=SP[L.sport].sp?25:12;
   if(d/dt>vmax)return; /* unmöglicher Sprung = GPS-Fehler */
   if(dt>20){L.gapS=(L.gapS||0)+dt;L.gaps=(L.gaps||0)+1}
   L.dist+=d}
- L.pts.push([+pt[0].toFixed(6),+pt[1].toFixed(6),Math.round(t)]);
+ L.pts.push(alt!=null?[+pt[0].toFixed(6),+pt[1].toFixed(6),Math.round(t),Math.round(alt*10)/10]:[+pt[0].toFixed(6),+pt[1].toFixed(6),Math.round(t)]);
  const kmNow=Math.floor(L.dist/1000);
  if(kmNow>L.splits.length){const t=el();L.splits.push(Math.round(t-L.lastKmT));L.lastKmT=t;}
  checkAnnounce();
@@ -473,17 +475,17 @@ function initLiveMap(){
  if(lmap){lmap.invalidateSize();return}
  const c=SP[L.sport].c,box=$('liveMap');
  box.innerHTML='<div class="lm" id="lm"></div><button class="recenter" id="recenter" aria-label="Auf mich zentrieren"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="4"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg></button>';
- const start=L.cur||L.pts[L.pts.length-1]||[48.6925,12.2035];
+ const s0=L.cur||L.pts[L.pts.length-1]||[48.6925,12.2035],start=[s0[0],s0[1]];
  lmap=LF.map('lm',{zoomControl:false}).setView(start,17);lmap.attributionControl.setPrefix(false);
  ltl=LF.tileLayer(tileUrl(),tileOpt).addTo(lmap);refreshTiles();
- lline=LF.polyline(L.pts,{color:c,weight:6,opacity:.95}).addTo(lmap);
+ lline=LF.polyline(L.pts.map(q=>[q[0],q[1]]),{color:c,weight:6,opacity:.95}).addTo(lmap);
  ldot=LF.circleMarker(start,{radius:9,color:'#fff',weight:3,fillColor:c,fillOpacity:1}).addTo(lmap);
  lfollow=true;lmap.on('dragstart',()=>{lfollow=false});
  $('recenter').onclick=()=>{lfollow=true;updLiveMap()};
 }
 function updLiveMap(){
  if(!lmap){initLiveMap();if(!lmap)return}
- lline.setLatLngs(L.pts);const p=(L.gps==='sim'?null:L.cur)||L.pts[L.pts.length-1];
+ lline.setLatLngs(L.pts.map(q=>[q[0],q[1]]));let p=(L.gps==='sim'?null:L.cur)||L.pts[L.pts.length-1];if(p)p=[p[0],p[1]];
  if(p){ldot.setLatLng(p);if(lfollow)lmap.panTo(p,{animate:true})}
 }
 function killLiveMap(){if(lmap){lmap.remove();lmap=null;ltl=lline=ldot=null}}
@@ -508,8 +510,8 @@ function detailMap(pts,c){
  const seg=speedSegs(pts);
  if(seg)seg.forEach(g=>LF.polyline(g.ll,{color:g.col,weight:6,opacity:g.gap?.45:1,dashArray:g.gap?'6 8':null}).addTo(dmap));
  else LF.polyline(pts.map(p=>[p[0],p[1]]),{color:c,weight:6}).addTo(dmap);
- LF.circleMarker(pts[0],{radius:7,color:'#fff',weight:2,fillColor:'#22c55e',fillOpacity:1}).addTo(dmap);
- LF.circleMarker(pts[pts.length-1],{radius:7,color:'#fff',weight:2,fillColor:c,fillOpacity:1}).addTo(dmap);
+ LF.circleMarker([pts[0][0],pts[0][1]],{radius:7,color:'#fff',weight:2,fillColor:'#22c55e',fillOpacity:1}).addTo(dmap);
+ LF.circleMarker([pts[pts.length-1][0],pts[pts.length-1][1]],{radius:7,color:'#fff',weight:2,fillColor:c,fillOpacity:1}).addTo(dmap);
  const fit=()=>{if(!dmap)return;dmap.invalidateSize();dmap.fitBounds(pl.getBounds(),{padding:[24,24]})};fit();setTimeout(fit,250);
 }
 
@@ -539,6 +541,135 @@ function drawRunBar(){
 $('runBar').onclick=()=>show('live');
 $('btnPause').addEventListener('click',drawRunBar);
 
+/* ===== Import: FIT, TCX, GPX (z. B. aus Zepp) ===== */
+const FIT_EPOCH=631065600;
+function parseFIT(buf){
+ const dv=new DataView(buf),hs=dv.getUint8(0),size=dv.getUint32(4,true),end=Math.min(buf.byteLength,hs+size);
+ let p=hs,lastTs=0;const defs={},out={records:[],laps:[],session:null,sport:null};
+ const rd=(f,le)=>{const s=f.size,b=f.base&0x1F;let v=null;
+  if(s===1){v=(b===1)?dv.getInt8(p):dv.getUint8(p);if((b===1&&v===0x7F)||(b!==1&&v===0xFF&&b!==10))v=null}
+  else if(s===2&&(b===3||b===4||b===11)){v=b===3?dv.getInt16(p,le):dv.getUint16(p,le);if((b===3&&v===0x7FFF)||(b!==3&&v===0xFFFF))v=null}
+  else if(s===4&&(b===5||b===6||b===12||b===8)){v=b===5?dv.getInt32(p,le):b===8?dv.getFloat32(p,le):dv.getUint32(p,le);if((b===5&&v===0x7FFFFFFF)||((b===6||b===12)&&v===0xFFFFFFFF))v=null}
+  p+=s;return v};
+ while(p<end){
+  const h=dv.getUint8(p++);
+  if(h&0x80){const lt=(h>>5)&3,off=h&0x1F,d=defs[lt];if(!d)break;
+   lastTs=off>=(lastTs&0x1F)?(lastTs&~0x1F)+off:(lastTs&~0x1F)+off+0x20;
+   const m={253:lastTs};d.fields.forEach(f=>{m[f.num]=rd(f,d.le)});p+=d.dev;take(d.g,m)}
+  else if(h&0x40){const lt=h&0x0F,dev=h&0x20;p++;const le=dv.getUint8(p++)===0,g=le?dv.getUint16(p,true):dv.getUint16(p,false);p+=2;
+   const n=dv.getUint8(p++),fields=[];for(let i=0;i<n;i++){fields.push({num:dv.getUint8(p),size:dv.getUint8(p+1),base:dv.getUint8(p+2)});p+=3}
+   let devSize=0;if(dev){const dn=dv.getUint8(p++);for(let i=0;i<dn;i++){devSize+=dv.getUint8(p+1);p+=3}}
+   defs[lt]={g,le,fields,dev:devSize}}
+  else{const d=defs[h&0x0F];if(!d)break;const m={};d.fields.forEach(f=>{m[f.num]=rd(f,d.le)});p+=d.dev;if(m[253]!=null)lastTs=m[253];take(d.g,m)}
+ }
+ function take(g,m){
+  if(g===20){const sc=180/2147483648;out.records.push({t:m[253],lat:m[0]!=null?m[0]*sc:null,lon:m[1]!=null?m[1]*sc:null,
+    alt:m[78]!=null?m[78]/5-500:(m[2]!=null?m[2]/5-500:null),cad:m[4],hr:m[3],spd:m[73]!=null?m[73]/1000:(m[6]!=null?m[6]/1000:null),dist:m[5]!=null?m[5]/100:null})}
+  else if(g===19)out.laps.push({t:(m[7]||0)/1000,d:(m[9]||0)/100});
+  else if(g===18)out.session={start:m[2],sport:m[5],dur:(m[8]||m[7]||0)/1000,dist:(m[9]||0)/100,steps:m[10],kcal:m[11],hr:m[16],hrMax:m[17],cad:m[18],cadMax:m[19],asc:m[22],desc:m[23],vmax:(m[124]!=null?m[124]:m[15])/1000};
+ }
+ const s=out.session||{},R=out.records.filter(r=>r.t);
+ const t0=s.start||(R[0]&&R[0].t)||0;
+ const SPM={1:'lauf',2:'rad',11:'geh',17:'wand',5:'schwimm',10:'kraft',4:'kraft'};
+ return finish({source:'FIT',sport:SPM[s.sport]||'geh',date:(t0+FIT_EPOCH)*1000,dur:s.dur||(R.length?R[R.length-1].t-t0:0),dist:s.dist||0,kcal:s.kcal,
+  steps:s.steps,cad:s.cad,cadMax:s.cadMax,hr:s.hr,hrMax:s.hrMax,asc:s.asc,desc:s.desc,vmax:s.vmax,
+  pts:R.filter(r=>r.lat!=null).map(r=>[r.lat,r.lon,r.t-t0,r.alt,r.cad,r.hr]),laps:out.laps});
+}
+function xmlNum(el,sel){const e=el.getElementsByTagName(sel)[0];return e?parseFloat(e.textContent):null}
+function parseTCX(txt){
+ const x=new DOMParser().parseFromString(txt,'application/xml'),act=x.getElementsByTagName('Activity')[0];if(!act)throw new Error('kein Training');
+ const notes=(act.getElementsByTagName('Notes')[0]||{}).textContent||'',spa=(act.getAttribute('Sport')||'')+' '+notes;
+ const laps=[...act.getElementsByTagName('Lap')],tps=[...act.getElementsByTagName('Trackpoint')];
+ const t0=Date.parse((act.getElementsByTagName('Id')[0]||{}).textContent||laps[0].getAttribute('StartTime'));
+ let dur=0,dist=0,kcal=0;laps.forEach(l=>{dur+=xmlNum(l,'TotalTimeSeconds')||0;dist+=xmlNum(l,'DistanceMeters')||0;kcal+=xmlNum(l,'Calories')||0});
+ const pts=tps.map(tp=>{const la=xmlNum(tp,'LatitudeDegrees');if(la==null)return null;const t=(Date.parse(tp.getElementsByTagName('Time')[0].textContent)-t0)/1000;
+  const hrE=tp.getElementsByTagName('HeartRateBpm')[0];return [la,xmlNum(tp,'LongitudeDegrees'),t,xmlNum(tp,'AltitudeMeters'),xmlNum(tp,'Cadence'),hrE?xmlNum(hrE,'Value'):null]}).filter(Boolean);
+ return finish({source:'TCX',sport:sportFromText(spa),date:t0,dur,dist,kcal,pts,laps:[]});
+}
+function parseGPX(txt){
+ const x=new DOMParser().parseFromString(txt,'application/xml'),tps=[...x.getElementsByTagName('trkpt')];if(!tps.length)throw new Error('keine Punkte');
+ const ty=((x.getElementsByTagName('type')[0]||{}).textContent||'')+' '+((x.getElementsByTagName('name')[0]||{}).textContent||'');
+ const tm=tp=>{const e=tp.getElementsByTagName('time')[0];return e?Date.parse(e.textContent):null};
+ const t0=tm(tps[0])||Date.now();
+ const pts=tps.map(tp=>{const h=[...tp.getElementsByTagName('*')].find(e=>/(^|:)hr$/i.test(e.tagName));const c=[...tp.getElementsByTagName('*')].find(e=>/(^|:)cad$/i.test(e.tagName));
+  return [+tp.getAttribute('lat'),+tp.getAttribute('lon'),tm(tp)!=null?(tm(tp)-t0)/1000:null,xmlNum(tp,'ele'),c?+c.textContent:null,h?+h.textContent:null]});
+ const last=pts[pts.length-1];
+ return finish({source:'GPX',sport:sportFromText(ty),date:t0,dur:last[2]||0,dist:0,pts,laps:[]});
+}
+function sportFromText(s){s=s.toLowerCase();return /lauf|run/.test(s)?'lauf':/rad|bik|cycl/.test(s)?'rad':/wander|hik/.test(s)?'wand':/schwimm|swim/.test(s)?'schwimm':'geh'}
+function finish(a){
+ const p=a.pts;let d=0;for(let i=1;i<p.length;i++)d+=hav(p[i-1],p[i]);
+ if(!a.dist)a.dist=d;
+ if(a.asc==null&&p.some(x=>x[3]!=null)){const r=climb(p);a.asc=r[0];a.desc=r[1]}
+ const cads=p.map(x=>x[4]).filter(x=>x>0);if(a.cad==null&&cads.length){a.cad=Math.round(cads.reduce((s,x)=>s+x,0)/cads.length);a.cadMax=Math.max(...cads)}
+ const hrs=p.map(x=>x[5]).filter(x=>x>0);if(a.hr==null&&hrs.length){a.hr=Math.round(hrs.reduce((s,x)=>s+x,0)/hrs.length);a.hrMax=Math.max(...hrs)}
+ if(!a.steps&&a.cad&&['geh','lauf','wand'].includes(a.sport))a.steps=Math.round(a.cad*2*a.dur/60);
+ if(!a.kcal)a.kcal=kcal(a.sport,a.dur);
+ /* km-Zeiten aus den Runden oder aus den Punkten */
+ let sp=(a.laps||[]).filter(l=>l.d>=990&&l.d<=1010).map(l=>Math.round(l.t));
+ if(!sp.length&&p.length&&p[0][2]!=null){let acc=0,lastT=0,k=1;for(let i=1;i<p.length;i++){acc+=hav(p[i-1],p[i]);if(acc>=k*1000){sp.push(Math.round(p[i][2]-lastT));lastT=p[i][2];k++}}}
+ a.splits=sp;
+ a.pts=thin(p.map(x=>[+x[0].toFixed(6),+x[1].toFixed(6),x[2]!=null?Math.round(x[2]):null,x[3]!=null?Math.round(x[3]*10)/10:null,x[4]!=null?x[4]:null,x[5]!=null?x[5]:null]),700);
+ a.dur=Math.round(a.dur);a.dist=Math.round(a.dist);a.kcal=Math.round(a.kcal);delete a.laps;
+ return a;
+}
+function climb(p){let up=0,dn=0,ref=null;for(const x of p){if(x[3]==null)continue;if(ref==null){ref=x[3];continue}const d=x[3]-ref;if(d>=3){up+=d;ref=x[3]}else if(d<=-3){dn-=d;ref=x[3]}}return [Math.round(up),Math.round(dn)]}
+
+/* Mehr Werte & Diagramme in den Details */
+const ger=(n,d=0)=>n.toLocaleString('de-DE',{maximumFractionDigits:d});
+function kpiBox(l,v){return `<div class="kpi"><span class="lbl">${l}</span><b>${v}</b></div>`}
+function detailKpis(a){
+ const walk=['lauf','geh','wand'].includes(a.sport),st=a.steps||(walk?Math.round(a.dist/({lauf:1.05,geh:.72,wand:.7}[a.sport])):null);
+ const asc=a.asc!=null?a.asc:(a.pts&&a.pts.some(x=>x[3]!=null)?climb(a.pts)[0]:null),desc=a.desc!=null?a.desc:(a.pts&&a.pts.some(x=>x[3]!=null)?climb(a.pts)[1]:null);
+ const box=[kpiBox('Ø Geschw.',spd(a.dist,a.dur)),kpiBox('Max. Geschw.',a.vmax?ger(a.vmax*3.6,1)+' km/h':maxSpd(a.pts)),kpiBox('Ø Tempo',pace(a.dist,a.dur).replace(' /km',''))];
+ if(st)box.push(kpiBox(a.steps?'Schritte':'Schritte ca.',ger(st)));
+ if(walk&&st)box.push(kpiBox('Ø Schrittlänge',ger(a.dist/st*100)+' cm'));
+ if(a.cad)box.push(kpiBox('Schrittfrequenz',ger(a.cad*2)+' /min'));
+ if(asc!=null)box.push(kpiBox('Bergauf',ger(asc)+' m'),kpiBox('Bergab',ger(desc)+' m'));
+ const alts=(a.pts||[]).map(x=>x[3]).filter(x=>x!=null);if(alts.length)box.push(kpiBox('Höhe min–max',ger(Math.min(...alts))+'–'+ger(Math.max(...alts))+' m'));
+ if(a.hr)box.push(kpiBox('Ø Puls',a.hr+' /min'),kpiBox('Max. Puls',(a.hrMax||'–')+' /min'));
+ if(a.gapS)box.push(kpiBox('Bewegungszeit',fmtT(a.dur-a.gapS)),kpiBox('GPS-Lücken',a.gaps||0));
+ const rows=[];for(let i=0;i<box.length;i+=3)rows.push(`<div class="kpis" style="margin-bottom:10px">${box.slice(i,i+3).join('')}</div>`);
+ return rows.join('');
+}
+function series(a,idx){
+ const p=a.pts||[];if(p.length<5)return null;let d=0;const out=[];
+ for(let i=0;i<p.length;i++){if(i)d+=hav(p[i-1],p[i]);
+  let v=null;if(idx==='spd'){if(p[0][2]==null)return null;const j=Math.max(0,i-3),k=Math.min(p.length-1,i+3),dt=p[k][2]-p[j][2];let dd=0;for(let q=j+1;q<=k;q++)dd+=hav(p[q-1],p[q]);v=dt>0&&dt<60?dd/dt*3.6:null}
+  else v=p[i][idx];
+  if(v!=null)out.push([d,v])}
+ return out.length>4?out:null}
+function areaSvg(s,col,unit,dec){
+ const W=600,H=150,P=6,xs=s.map(x=>x[0]),ys=s.map(x=>x[1]),x1=Math.max(...xs)||1,y0=Math.min(...ys),y1=Math.max(...ys),dy=(y1-y0)||1;
+ const X=x=>P+x/x1*(W-2*P),Y=y=>H-18-(y-y0)/dy*(H-34);
+ const line=s.map((q,i)=>(i?'L':'M')+X(q[0]).toFixed(1)+' '+Y(q[1]).toFixed(1)).join('');
+ return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" style="width:100%;height:130px;display:block"><path d="${line}L${X(x1)} ${H-18}L${P} ${H-18}Z" fill="${col}" opacity=".22"/><path d="${line}" fill="none" stroke="${col}" stroke-width="2.5" vector-effect="non-scaling-stroke"/></svg>
+ <div class="lbl" style="display:flex;justify-content:space-between;font-size:12px"><span>0 km</span><span>min ${ger(y0,dec)} · max ${ger(y1,dec)} ${unit}</span><span>${km(x1)} km</span></div>`}
+function chartsHtml(a){
+ const s=SP[a.sport],h=series(a,3),v=series(a,'spd'),c=series(a,4),r=series(a,5);let o='';
+ if(h)o+=`<div class="panel" style="padding:12px;margin:10px 0"><div class="lbl">Höhenprofil</div>${areaSvg(h,'#14b8a6','m',0)}</div>`;
+ if(v)o+=`<div class="panel" style="padding:12px;margin:10px 0"><div class="lbl">Geschwindigkeit</div>${areaSvg(v,s.c,'km/h',1)}</div>`;
+ if(c)o+=`<div class="panel" style="padding:12px;margin:10px 0"><div class="lbl">Schrittfrequenz (Schritte pro Minute)</div>${areaSvg(c.map(x=>[x[0],x[1]*2]),'#a855f7','/min',0)}</div>`;
+ if(r)o+=`<div class="panel" style="padding:12px;margin:10px 0"><div class="lbl">Puls</div>${areaSvg(r,'#ef4444','/min',0)}</div>`;
+ return o}
+
+/* Datei-Import */
+$('btnImport').onclick=()=>$('impFile').click();
+$('impFile').onchange=async e=>{
+ const files=[...e.target.files];e.target.value='';let ok=0,dup=0,bad=[];
+ for(const f of files){
+  try{const ext=f.name.split('.').pop().toLowerCase();let a;
+   if(ext==='fit')a=parseFIT(await f.arrayBuffer());else{const t=await f.text();a=ext==='gpx'||/<gpx/i.test(t)?parseGPX(t):parseTCX(t)}
+   if(!a||!a.dur)throw 0;
+   if(D.acts.some(x=>Math.abs(x.date-a.date)<120000&&x.sport===a.sport&&x.imported)){dup++;continue}
+   a.id='i'+Date.now()+Math.random().toString(36).slice(2,6);a.imported=1;a.src=/zepp/i.test(f.name)?'Zepp':a.source;D.acts.push(a);ok++;
+  }catch(err){bad.push(f.name)}
+ }
+ D.acts.sort((x,y)=>y.date-x.date);save();renderStart();
+ toast(`${ok} Training${ok===1?'':'s'} importiert`+(dup?` · ${dup} schon vorhanden`:'')+(bad.length?` · nicht lesbar: ${bad.join(', ')}`:''));
+ if(ok===1){const n=D.acts.find(x=>x.imported&&!x._seen);if(n)openDetail(n.id)}
+};
+
 /* Verlauf */
 let filt='alle';
 function renderList(){
@@ -552,12 +683,12 @@ function renderList(){
 function openDetail(id){
  const a=D.acts.find(x=>x.id===id);if(!a)return;const s=SP[a.sport];
  openSheet(`<h3 style="display:flex;gap:10px;align-items:center"><span style="width:40px;height:40px;border-radius:12px;background:${s.c};display:grid;place-items:center;color:#fff">${svgI(a.sport)}</span>${s.n}</h3>
- <p class="lbl">${new Date(a.date).toLocaleString('de-DE',{weekday:'long',day:'2-digit',month:'long',hour:'2-digit',minute:'2-digit'})} Uhr${a.sample?' · Beispiel':''}${a.sim?' · Probe-Modus':''}${a.manual?' · nachgetragen':''}</p>
+ <p class="lbl">${new Date(a.date).toLocaleString('de-DE',{weekday:'long',day:'2-digit',month:'long',hour:'2-digit',minute:'2-digit'})} Uhr${a.sample?' · Beispiel':''}${a.sim?' · Probe-Modus':''}${a.manual?' · nachgetragen':''}${a.imported?' · importiert aus '+esc(a.src||'Datei'):''}</p>
  <div class="kpis" style="margin:10px 0"><div class="kpi"><span class="lbl">Zeit</span><b>${fmtT(a.dur)}</b></div><div class="kpi"><span class="lbl">Strecke</span><b>${km(a.dist)} km</b></div><div class="kpi"><span class="lbl">kcal</span><b>${a.kcal||0}</b></div></div>
- ${a.dist?`<div class="kpis" style="margin-bottom:10px"><div class="kpi"><span class="lbl">Ø Geschw.</span><b>${spd(a.dist,a.dur)}</b></div><div class="kpi"><span class="lbl">Max. Geschw.</span><b>${maxSpd(a.pts)}</b></div><div class="kpi"><span class="lbl">Ø Tempo</span><b>${pace(a.dist,a.dur).replace(' /km','')}</b></div></div>
- <div class="kpis" style="margin-bottom:10px"><div class="kpi"><span class="lbl">Schritte ca.</span><b>${['lauf','geh','wand'].includes(a.sport)?Math.round(a.dist/({lauf:1.05,geh:.72,wand:.7}[a.sport])).toLocaleString('de-DE'):'–'}</b></div><div class="kpi"><span class="lbl">Bewegungszeit</span><b>${fmtT(a.dur-(a.gapS||0))}</b></div><div class="kpi"><span class="lbl">GPS-Lücken</span><b>${a.gaps||0}</b></div></div>`:''}
+ ${a.dist?detailKpis(a):''}
  ${a.gaps?`<p class="lbl" style="margin:0 0 8px">Gestrichelte Stücke: Hier war der Bildschirm aus oder die App im Hintergrund. Die Strecke dazwischen ist als gerade Linie gerechnet.</p>`:''}
  ${a.pts&&a.pts.length>1?`<div class="map" style="height:300px" id="detMap">${useMap?'<div class="lm" id="dm"></div>':routeSvg(a.pts,s.c)}</div>${a.pts[0][2]!=null&&useMap?'<div class="legend"><span>Langsam</span><i></i><span>Schnell</span></div>':''}`:''}
+ ${chartsHtml(a)}
  <div class="splits">${splitsHtml(a.splits,a.sport)}</div>
  <div class="row"><button id="del" style="color:var(--bad)">Löschen</button><button class="pri" id="ok">Fertig</button></div>`);
  $('ok').onclick=()=>{closeSheet();if(view==='live')show('verlauf');else show(view)};
@@ -584,6 +715,10 @@ function renderStats(){
   ['Schnellster Lauf-km',allSp.length?fmtT(Math.min(...allSp)):'–']
  ].map(r=>`<div class="rec"><span>${r[0]}</span><b>${r[1]}</b></div>`).join('');
  const T=D.acts.reduce((s,a)=>({d:s.d+a.dist,t:s.t+a.dur,k:s.k+(a.kcal||0)}),{d:0,t:0,k:0});
+ const mon=new Date();mon.setHours(0,0,0,0);mon.setDate(1);const yr=new Date(mon.getFullYear(),0,1).getTime();
+ const sum=f=>D.acts.filter(f).reduce((s,a)=>({d:s.d+a.dist,t:s.t+a.dur,n:s.n+1,h:s.h+(a.asc||0)}),{d:0,t:0,n:0,h:0});
+ const M=sum(a=>a.date>=mon.getTime()),Y=sum(a=>a.date>=yr);
+ $('periodKpis').innerHTML=[['Dieser Monat',M],['Dieses Jahr',Y]].map(([l,s])=>`<div class="panel" style="padding:14px"><div class="lbl">${l}</div><div class="big" style="font-size:30px;margin:6px 0">${km(s.d)} km</div><div class="lbl">${s.n} Training${s.n===1?"":"s"} · ${fmtT(s.t)} · ${ger(s.h)} m bergauf</div></div>`).join('');
  $('allKpis').innerHTML=`<div class="kpi"><span class="lbl">Strecke</span><b>${km(T.d)}</b></div><div class="kpi"><span class="lbl">Zeit</span><b>${fmtT(T.t)}</b></div><div class="kpi"><span class="lbl">kcal</span><b>${T.k.toLocaleString('de-DE')}</b></div>`;
 }
 
