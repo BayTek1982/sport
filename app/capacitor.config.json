@@ -1,0 +1,12 @@
+{
+  "appId": "de.kompassapps.sport",
+  "appName": "Bayazit Sport",
+  "webDir": "www",
+  "android": {
+    "useLegacyBridge": true
+  },
+  "plugins": {
+    "SystemBars": { "style": "DARK" },
+    "LocalNotifications": { "smallIcon": "ic_stat_sport", "iconColor": "#ff7a1a" }
+  }
+}

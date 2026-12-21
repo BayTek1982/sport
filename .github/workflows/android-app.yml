@@ -1,0 +1,60 @@
+name: Android-App bauen
+
+on:
+  push:
+    branches: [main]
+    paths: ['index.html', 'app/**', '.github/workflows/android-app.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  bauen:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Web-Dateien in die App kopieren
+        run: |
+          mkdir -p app/www
+          cp index.html manifest.json icon-192.png icon-512.png badge-96.png app/www/
+
+      - name: Pakete installieren
+        working-directory: app
+        run: npm install --no-audit --no-fund
+
+      - name: Android-Projekt erzeugen
+        working-directory: app
+        run: |
+          npx cap add android
+          npx @capacitor/assets generate --android --iconBackgroundColor '#0b0f14' --iconBackgroundColorDark '#0b0f14' || echo "Symbole: Standard behalten"
+          bash android-anpassen.sh
+          npx cap sync android
+
+      - name: APK bauen
+        working-directory: app/android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleRelease --no-daemon
+          cp app/build/outputs/apk/release/app-release.apk ../../bayazit-sport.apk
+
+      - name: Als Download bereitstellen
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: app-latest
+          name: Bayazit Sport – Android-App
+          body: |
+            Neueste Version der Android-App (Bau ${{ github.run_number }}).
+            Download: bayazit-sport.apk antippen, dann installieren.
+          files: bayazit-sport.apk
+          make_latest: true
