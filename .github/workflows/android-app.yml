@@ -24,6 +24,14 @@ jobs:
           distribution: temurin
           java-version: 21
 
+      - name: Gradle-Zwischenspeicher
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: gradle-${{ runner.os }}-capacitor9-v1
+
       - name: Web-Dateien in die App kopieren
         run: |
           mkdir -p app/www
@@ -53,7 +61,12 @@ jobs:
         run: |
           chmod +x gradlew
           set -o pipefail
-          ./gradlew assembleRelease --no-daemon 2>&1 | tee ../../build.log
+          # Maven Central antwortet manchmal mit "zu viele Anfragen" – dann kurz warten und neu versuchen
+          for n in 1 2 3 4; do
+            if ./gradlew assembleRelease --no-daemon 2>&1 | tee ../../build.log; then break; fi
+            if [ $n = 4 ]; then exit 1; fi
+            echo "Neuer Versuch in $((n*45)) Sekunden"; sleep $((n*45))
+          done
           cp app/build/outputs/apk/release/app-release.apk ../../bayazit-sport.apk
 
       - name: Als Download bereitstellen
