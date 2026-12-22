@@ -37,13 +37,13 @@ button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{ou
 header{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
 header .wrap{display:flex;align-items:center;gap:10px;min-height:58px}
 .logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:18px;flex:1}
-.logo i{width:32px;height:32px;border-radius:9px;background:var(--acc);display:grid;place-items:center;color:#111}
+.logo i{width:34px;height:34px;border-radius:10px;background:linear-gradient(135deg,#ffa53a,#ff5a1f);display:grid;place-items:center;color:#111}
 .back{display:inline-flex;align-items:center;gap:6px;text-decoration:none;color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:0 12px;min-height:40px;font-size:14px}
 #skin{min-height:40px;border-radius:12px;border:1px solid var(--line);background:var(--card);padding:0 8px;font-size:14px}
 </style>
 <header><div class="wrap">
   <a id="back" class="back hidden" href="https://start.kompassapps.de">← Kompass</a>
-  <div class="logo"><i><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="14" cy="4" r="2"/><path d="M8 21l3-6 3 2v4M6 12l3-4 4 1 3 3M11 9l-1 5"/></svg></i><span>BAYAZIT SPORT</span></div>
+  <div class="logo"><i><svg width="24" height="24" viewBox="10 4 82 82"><path d="M27 78 C 40 78, 40 60, 52 60 S 70 58, 70 46" fill="none" stroke="#fff" stroke-width="8.5" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="0.1 0"/><circle cx="22" cy="78" r="8" fill="#fff"/><circle cx="22" cy="78" r="3.4" fill="#ff6a24"/><path d="M70 8 C 60.6 8 54 14.8 54 23.6 C 54 35 70 48 70 48 C 70 48 86 35 86 23.6 C 86 14.8 79.4 8 70 8 Z" fill="#fff"/><circle cx="70" cy="23.4" r="5.8" fill="#ff6a24"/></svg></i><span>BAYAZIT SPORT</span></div>
   <select id="skin" aria-label="Farbschema">
     <option value="auto">Auto</option><option value="hell">Hell</option><option value="dunkel">Dunkel</option><option value="mitternacht">Mitternacht</option><option value="grau">Grau</option><option value="schwarz">Schwarz</option><option value="sepia">Sepia</option>
   </select>
@@ -338,6 +338,7 @@ async function keepAwake(){try{wake=await navigator.wakeLock?.request('screen')}
 let hidAt=0;
 document.addEventListener('visibilitychange',()=>{
  if(document.visibilityState==='hidden'){hidAt=Date.now();return}
+ if(L){setTimeout(()=>{try{recenter()}catch(e){}},300)}
  if(L&&L.run){keepAwake();const off=(Date.now()-hidAt)/1000;
   if(hidAt&&off>30&&!NATIVE&&SP[L.sport].gps)toast(`Der Bildschirm war ${fmtT(off)} aus. In der Zeit darf der Browser kein GPS aufzeichnen – die Strecke wird ab jetzt als gerade Linie ergänzt. Tipp: statt ausschalten lieber „Sperren“ drücken.`)}
  hidAt=0});
@@ -482,14 +483,16 @@ function stopAll(){setTimeout(drawRunBar,0);clearNotif();killLiveMap();unlock();
 
 /* Echte Karte (OpenStreetMap über Leaflet) – im Claude-Fenster nur Linie */
 const LF=window.L,useMap=!!LF&&!/claude/i.test(location.hostname);
-let lmap=null,ltl=null,lline=null,ldot=null,lfollow=true,dmap=null,dtl=null;
+let lmap=null,ltl=null,lline=null,ldot=null,lfollow=true,dmap=null,dtl=null,refT=null;
+/* Punkt wieder in die Mitte holen (nach Sperre, Bildschirm aus, Wechsel der Ansicht) */
+function recenter(){lfollow=true;clearTimeout(refT);if(!lmap||!L)return;lmap.invalidateSize();const q=(L.gps==='sim'?null:L.cur)||L.pts[L.pts.length-1];if(q)lmap.setView([q[0],q[1]],lmap.getZoom(),{animate:false});updLiveMap()}
 const isLight=()=>getComputedStyle(document.documentElement).colorScheme==='light';
 const tileUrl=()=>'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
 const tileOpt={maxZoom:19,attribution:'© OpenStreetMap'};
 function refreshTiles(){['lm','dm'].forEach(i=>{const e=$(i);if(e)e.classList.toggle('dk',!isLight())})}
 function initLiveMap(){
  if(!useMap||!L)return;
- if(lmap){lmap.invalidateSize();return}
+ if(lmap){recenter();return}
  const c=SP[L.sport].c,box=$('liveMap');
  box.innerHTML='<div class="lm" id="lm"></div><button class="recenter" id="recenter" aria-label="Auf mich zentrieren"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="4"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg></button>';
  const s0=L.cur||L.pts[L.pts.length-1]||[48.6925,12.2035],start=[s0[0],s0[1]];
@@ -497,13 +500,13 @@ function initLiveMap(){
  ltl=LF.tileLayer(tileUrl(),tileOpt).addTo(lmap);refreshTiles();
  lline=LF.polyline(L.pts.map(q=>[q[0],q[1]]),{color:c,weight:6,opacity:.95}).addTo(lmap);
  ldot=LF.circleMarker(start,{radius:9,color:'#fff',weight:3,fillColor:c,fillOpacity:1}).addTo(lmap);
- lfollow=true;lmap.on('dragstart',()=>{lfollow=false});
- $('recenter').onclick=()=>{lfollow=true;updLiveMap()};
+ lfollow=true;lmap.on('dragstart',()=>{lfollow=false;clearTimeout(refT)});lmap.on('dragend zoomend',()=>{clearTimeout(refT);if(!lfollow)refT=setTimeout(()=>recenter(),8000)});
+ $('recenter').onclick=()=>recenter();
 }
 function updLiveMap(){
  if(!lmap){initLiveMap();if(!lmap)return}
  lline.setLatLngs(L.pts.map(q=>[q[0],q[1]]));let p=(L.gps==='sim'?null:L.cur)||L.pts[L.pts.length-1];if(p)p=[p[0],p[1]];
- if(p){ldot.setLatLng(p);if(lfollow)lmap.panTo(p,{animate:true})}
+ if(p){ldot.setLatLng(p);if(lfollow){const c=lmap.getCenter(),far=lmap.distance(c,p)>150;lmap.panTo(p,{animate:!far&&!document.hidden})}}
 }
 function killLiveMap(){if(lmap){lmap.remove();lmap=null;ltl=lline=ldot=null}}
 /* Geschwindigkeit & Farben wie bei Zepp */
@@ -536,7 +539,7 @@ function detailMap(pts,c){
 let lkHold=null,lkStart=0;
 function drawLock(){if(!L)return;const t=el();$('lkN').textContent=SP[L.sport].n+(L.run?'':' · pausiert');$('lkT').textContent=fmtT(t);$('lkD').textContent=km(L.dist)+' km';$('lkP').textContent=SP[L.sport].gps?tempo(L.sport,L.dist,t):kcal(L.sport,t)+' kcal'}
 function lockScreen(){$('lock').classList.remove('hidden');drawLock();say('Gesperrt')}
-function unlock(){$('lock').classList.add('hidden');cancelHold()}
+function unlock(){$('lock').classList.add('hidden');cancelHold();setTimeout(()=>{try{recenter()}catch(e){}},50)}
 function cancelHold(){cancelAnimationFrame(lkHold);lkHold=null;$('lkRing').setAttribute('stroke-dasharray','0 400')}
 $('btnLock').onclick=lockScreen;
 const lk=$('lock');['click','touchstart','touchmove','contextmenu','wheel'].forEach(ev=>lk.addEventListener(ev,e=>{if(!e.target.closest('#lkBtn'))e.preventDefault();e.stopPropagation()},{passive:false}));
