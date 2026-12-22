@@ -33,6 +33,13 @@ jobs:
         working-directory: app
         run: npm install --no-audit --no-fund
 
+      - name: Capacitor-Baustein einbinden
+        working-directory: app
+        run: |
+          cp node_modules/@capacitor/core/dist/capacitor.js www/capacitor.js
+          sed -i 's|<link rel="manifest"|<script src="capacitor.js"></script>\n<link rel="manifest"|' www/index.html
+          grep -c 'capacitor.js' www/index.html
+
       - name: Android-Projekt erzeugen
         working-directory: app
         run: |
