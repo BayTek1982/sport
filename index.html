@@ -176,6 +176,7 @@ nav.tabs button{position:relative}
   <div id="prepBox" class="prep hidden">
     <div class="pic" id="pPic"></div>
     <h2 id="pName"></h2>
+    <div class="lbl" id="pMode" style="margin-bottom:8px"></div>
     <span class="gps" id="pGps" style="margin:0"></span>
     <button class="go" id="btnGo">START</button>
     <div class="cd hidden" id="pCd">3</div>
@@ -349,6 +350,7 @@ let hidAt=0;
 document.addEventListener('visibilitychange',()=>{
  if(document.visibilityState==='hidden'){hidAt=Date.now();return}
  if(L){setTimeout(()=>{try{recenter()}catch(e){}},300)}
+ if(L)drainNative().then(()=>{try{recenter()}catch(e){}});
  if(L&&L.run){keepAwake();const off=(Date.now()-hidAt)/1000;
   if(hidAt&&off>30&&!NATIVE&&SP[L.sport].gps)toast(`Der Bildschirm war ${fmtT(off)} aus. In der Zeit darf der Browser kein GPS aufzeichnen – die Strecke wird ab jetzt als gerade Linie ergänzt. Tipp: statt ausschalten lieber „Sperren“ drücken.`)}
  hidAt=0});
@@ -390,7 +392,7 @@ let P=null,preWatch=null,cdT=null;
 function prepare(k){
  if(L)return askReplace(k);
  P=k;stopPre();const s=SP[k];
- $('pPic').innerHTML=svgI(k,64);$('pPic').style.background=s.c;$('pName').textContent=s.n;
+ $('pMode').textContent=s.gps?(NATIVE?'Android-App · zeichnet auch bei ausgeschaltetem Bildschirm auf':'Web-Version · Bildschirm muss an bleiben (Sperren benutzen)'):'';$('pPic').innerHTML=svgI(k,64);$('pPic').style.background=s.c;$('pName').textContent=s.n;
  $('btnGo').style.background=s.c;$('btnGo').style.setProperty('--c',s.c);
  $('btnGo').classList.remove('hidden');$('pCd').classList.add('hidden');$('btnPrepX').classList.remove('hidden');
  if(s.gps&&NATIVE){setPre('wait');preWatch='n';BGEO.addWatcher({backgroundTitle:'Bayazit Sport',backgroundMessage:'GPS wird vorbereitet',requestPermissions:true,stale:false},(loc,err)=>{if(err){setPre('sim');return}if(loc)setPre(loc.accuracy<=25?'ok':'weak')}).then(id=>{if(preWatch==='n')preWatch={nid:id};else BGEO.removeWatcher({id})}).catch(()=>setPre('sim'))}
@@ -425,7 +427,7 @@ function startGps(){
  if(NATIVE){watch='native';
   BGEO.addWatcher({backgroundTitle:'Bayazit Sport zeichnet auf',backgroundMessage:'Training läuft – tippen zum Öffnen',requestPermissions:true,stale:false,distanceFilter:0},(loc,err)=>{
    if(err){if(err.code==='NOT_AUTHORIZED'){toast('Die App darf deinen Standort nicht nutzen. Bitte in den Einstellungen den Standort erlauben.');try{BGEO.openSettings()}catch(e){}}return}
-   if(loc)onPos({coords:{latitude:loc.latitude,longitude:loc.longitude,accuracy:loc.accuracy,altitude:loc.altitude}});
+   if(loc)feedNative(loc,false);
   }).then(id=>{if(watch==='native')watch={nid:id};else BGEO.removeWatcher({id})}).catch(()=>{watch=null;toast('GPS konnte nicht gestartet werden.')});
   return}
  if(!navigator.geolocation){return gpsFail()}
@@ -445,8 +447,27 @@ function onPos(p){
  if(!L.run||c.accuracy>35)return renderGps();
  addPt([c.latitude,c.longitude],c.accuracy,c.altitude);
 }
-function addPt(pt,acc,alt){
- const t=el(),last=L.pts[L.pts.length-1];
+/* Punkte aus der Android-App: mit echter GPS-Uhrzeit, auch nachträglich aus dem Zwischenspeicher */
+function feedNative(loc,quiet){
+ if(!L||!loc||loc.latitude==null)return;const T=loc.time||Date.now();
+ if(T<=(L.lt||0))return;L.lt=T;
+ const acc=loc.accuracy==null?10:loc.accuracy;
+ L.gps=acc<=25?'ok':'weak';L.cur=[loc.latitude,loc.longitude];
+ if(!L.run||T<L.run-2000||acc>35){if(!quiet)renderGps();return}
+ const t=Math.max(0,Math.min(el(),(L.acc+T-L.run)/1000));
+ addPt([loc.latitude,loc.longitude],acc,loc.altitude,t,quiet);
+}
+let draining=false;
+async function drainNative(){
+ if(!NATIVE||!L||draining)return;draining=true;
+ try{const r=await BGEO.drain(),a=(r&&r.locations||[]).sort((x,y)=>x.time-y.time),n=L.pts.length;
+  a.forEach(l=>feedNative(l,true));
+  if(L&&L.pts.length>n){checkAnnounce();D.live=L;save();if(view==='live')drawLive(false);drawRunBar();pushNotif()}
+ }catch(e){}
+ draining=false;
+}
+function addPt(pt,acc,alt,tt,quiet){
+ const t=tt!=null?tt:el(),last=L.pts[L.pts.length-1];
  if(last){const d=hav(last,pt);if(d<Math.max(3,acc*.3))return;
   const dt=Math.max(1,t-(last[2]!=null?last[2]:t-1)),vmax=SP[L.sport].sp?25:12;
   if(d/dt>vmax)return; /* unmöglicher Sprung = GPS-Fehler */
@@ -454,14 +475,15 @@ function addPt(pt,acc,alt){
   L.dist+=d}
  L.pts.push(alt!=null?[+pt[0].toFixed(6),+pt[1].toFixed(6),Math.round(t),Math.round(alt*10)/10]:[+pt[0].toFixed(6),+pt[1].toFixed(6),Math.round(t)]);
  const kmNow=Math.floor(L.dist/1000);
- if(kmNow>L.splits.length){const t=el();L.splits.push(Math.round(t-L.lastKmT));L.lastKmT=t;}
+ if(kmNow>L.splits.length){L.splits.push(Math.round(t-L.lastKmT));L.lastKmT=t;}
+ if(quiet)return;
  checkAnnounce();
  D.live=L;save();
  if(NATIVE&&Date.now()-lastN>10000)pushNotif();
 }
 const spoken=s=>{s=Math.round(s);const h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;return [h?h+(h===1?' Stunde':' Stunden'):'',m?m+(m===1?' Minute':' Minuten'):'',x||(!h&&!m)?x+(x===1?' Sekunde':' Sekunden'):''].filter(Boolean).join(' ')};
 let nTick=0;
-function liveTick(){if(!L)return;checkAnnounce();D.live=L;save();if(view==='live')drawLive(false);drawRunBar();if(++nTick%5===0)pushNotif()}
+function liveTick(){if(!L)return;checkAnnounce();D.live=L;save();if(view==='live')drawLive(false);drawRunBar();if(++nTick%5===0){pushNotif();drainNative()}}
 function renderGps(){const g=$('gpsTag');if(!L)return;const m={wait:['GPS sucht …','warn'],ok:['GPS gut','ok'],weak:['GPS schwach','warn'],off:['ohne GPS',''],sim:['Probe-Modus','warn']}[L.gps]||['',''];g.textContent=m[0];g.className='gps '+m[1]}
 function renderLive(){
  $('prepBox').classList.toggle('hidden',!!L||!P);$('liveEmpty').classList.toggle('hidden',!!L||!!P);$('liveBox').classList.toggle('hidden',!L);if(!L)return;
@@ -796,7 +818,7 @@ $('btnSettings').onclick=()=>{
  <div class="row"><button id="sCopy">Sicherung kopieren</button><button id="sIn">Einlesen</button></div>
  <p class="lbl" id="sMsg"></p>
  <div class="row"><button id="sX">Schließen</button><button class="pri" id="sOk">Speichern</button></div>
- <div class="sig">Bayazit Sport · Kompass Apps</div>`);
+ <div class="sig">Bayazit Sport · ${NATIVE?'Android-App (GPS auch bei Bildschirm aus)':'Web-Version (Bildschirm muss an bleiben)'} · Kompass Apps</div>`);
  $('sX').onclick=closeSheet;
  const readVo=()=>{const o=D.set.vo;o.dist=+$('vD').value;o.time=+$('vT').value;['time2','pace','split','kcal'].forEach(k=>o[k]=$('v_'+k).checked);o.voice=$('vV').value;o.rate=+$('vR').value};
  $('vR').oninput=()=>{$('vRt').textContent=sNum(+$('vR').value,2)};

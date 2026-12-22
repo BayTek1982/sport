@@ -39,7 +39,9 @@ jobs:
 
       - name: Pakete installieren
         working-directory: app
-        run: npm install --no-audit --no-fund
+        run: |
+          npm install --no-audit --no-fund
+          python3 plugin-anpassen.py
 
       - name: Capacitor-Baustein einbinden
         working-directory: app
