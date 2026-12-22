@@ -4,12 +4,22 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Bayazit Sport</title>
+<meta name="description" content="Laufen, Gehen und Radfahren aufzeichnen – mit Strecke, Tempo und Verlauf.">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="de_DE">
+<meta property="og:title" content="Bayazit Sport">
+<meta property="og:description" content="Laufen, Gehen und Radfahren aufzeichnen – mit Strecke, Tempo und Verlauf.">
+<meta property="og:url" content="https://sport.kompassapps.de/">
+<meta property="og:image" content="https://sport.kompassapps.de/vorschau.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="claude:search" content="Eine Sport-App zum Aufzeichnen von Laufen, Gehen, Radfahren, Wandern und mehr. Man startet ein Training, sieht live Zeit, Strecke, Tempo und Kalorien und speichert es im Verlauf mit Statistik und Wochenziel. Dunkler Terminal-Look mit großen Kacheln, ähnlich wie Strava oder Runtastic.">
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#0b0f14">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<link rel="stylesheet" href="leaflet/leaflet.css">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700;800&display=swap" rel="stylesheet">
 <style>
@@ -243,7 +253,7 @@ nav.tabs button{position:relative}
 <div class="lock hidden" id="lock"><div class="lh" id="lkN"></div><div class="lt" id="lkT">00:00</div><div class="ld" id="lkD">0,00 km</div><div class="lh" id="lkP"></div>
 <button class="lkbtn" id="lkBtn" aria-label="Zum Entsperren gedrückt halten"><svg class="r" viewBox="0 0 110 110"><circle cx="55" cy="55" r="50" fill="none" stroke="#2a3644" stroke-width="6"/><circle id="lkRing" cx="55" cy="55" r="50" fill="none" stroke="#ff7a1a" stroke-width="6" stroke-linecap="round" stroke-dasharray="0 400"/></svg><svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></button>
 <div class="lh">Gesperrt – zum Entsperren das Schloss 2 Sekunden gedrückt halten</div></div>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script src="leaflet/leaflet.js"></script>
 <script>
 window.addEventListener('error',e=>{try{const d=document.createElement('div');d.style.cssText='position:fixed;left:10px;right:10px;bottom:90px;z-index:99;background:#b91c1c;color:#fff;padding:12px;border-radius:12px;font:13px/1.4 monospace';d.textContent='Fehler: '+e.message+' (Zeile '+e.lineno+') – bitte Screenshot an Claude';document.body.appendChild(d)}catch(x){}});
 </script>
@@ -828,5 +838,6 @@ if(NATIVE){const APP=CAP.registerPlugin('App');APP.addListener('backButton',()=>
 if(L){beginRun();show('live')}else show('start');
 }
 </script>
+<style id="schmal">@media(max-width:420px){header .back{font-size:0;padding:0 11px}header .back::before{content:'‹';font-size:18px}#skin{max-width:88px}}</style>
 </body>
 </html>
