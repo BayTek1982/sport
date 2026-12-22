@@ -123,6 +123,7 @@ nav.tabs button{position:relative}
     <div class="panel"><div class="lbl" style="margin-bottom:8px">Diese Woche</div><div class="kpis" id="weekKpis"></div></div>
   </div>
   <div class="grid" id="sportGrid"></div>
+  <div id="weekList" style="margin-top:14px"></div>
   <div class="row">
     <button id="btnManual">+ Training nachtragen</button>
     <button id="btnImport">Zepp / GPX importieren</button><input type="file" id="impFile" accept=".fit,.tcx,.gpx,application/octet-stream,application/gpx+xml,application/xml,text/xml" multiple hidden>
@@ -337,6 +338,9 @@ function renderStart(){
  $('goalTxt').textContent=km(dist)+' km';
  $('goalSub').textContent=pr>=1?'Ziel geschafft – stark!':`noch ${km(Math.max(0,g-dist))} km bis ${D.set.goal} km`;
  $('weekKpis').innerHTML=`<div class="kpi"><span class="lbl">Trainings</span><b>${w.length}</b></div><div class="kpi"><span class="lbl">Zeit</span><b>${fmtT(dur)}</b></div><div class="kpi"><span class="lbl">kcal</span><b>${kc.toLocaleString('de-DE')}</b></div>`;
+ const wl=[...w].sort((a,b)=>a.date-b.date);
+ $('weekList').innerHTML=wl.length?`<h3 style="font-size:20px;margin:6px 0 10px">Deine Trainingswoche</h3>`+wl.map((a,i)=>{const s=SP[a.sport];return `<button class="act" data-id="${esc(a.id)}"><span class="mini" style="color:${s.c}">${a.pts&&a.pts.length>1?routeSvg(a.pts,s.c,72,72,8):svgI(a.sport,32)}</span><span><b>Training ${i+1} · ${s.n}</b><br><span class="lbl">${new Date(a.date).toLocaleDateString('de-DE',{weekday:'long',day:'2-digit',month:'2-digit'})} · ${fmtT(a.dur)}${a.imported?' · importiert':''}</span></span><span class="r">${a.dist?km(a.dist)+' km':(a.kcal||0)+' kcal'}</span></button>`}).join(''):'';
+ document.querySelectorAll('#weekList .act').forEach(b=>b.onclick=()=>openDetail(b.dataset.id));
  const hasS=D.acts.some(a=>a.sample);
  $('sampleNote').innerHTML=hasS?'Im Verlauf stehen Beispiel-Trainings zum Anschauen. <button id="delS" style="min-height:36px;margin-left:6px">Beispiele löschen</button>':'';
  if(hasS)$('delS').onclick=()=>{D.acts=D.acts.filter(a=>!a.sample);save();renderStart()};
@@ -708,18 +712,18 @@ function chartsHtml(a){
 /* Datei-Import */
 $('btnImport').onclick=()=>$('impFile').click();
 $('impFile').onchange=async e=>{
- const files=[...e.target.files];e.target.value='';let ok=0,dup=0,bad=[];
+ const files=[...e.target.files];e.target.value='';let ok=0,dup=0,bad=[],inW=0,lastNew=null;const ws0=weekStart();
  for(const f of files){
   try{const ext=f.name.split('.').pop().toLowerCase();let a;
    if(ext==='fit')a=parseFIT(await f.arrayBuffer());else{const t=await f.text();a=ext==='gpx'||/<gpx/i.test(t)?parseGPX(t):parseTCX(t)}
    if(!a||!a.dur)throw 0;
    if(D.acts.some(x=>Math.abs(x.date-a.date)<120000&&x.sport===a.sport&&x.imported)){dup++;continue}
-   a.id='i'+Date.now()+Math.random().toString(36).slice(2,6);a.imported=1;a.src=/zepp/i.test(f.name)?'Zepp':a.source;D.acts.push(a);ok++;
+   a.id='i'+Date.now()+Math.random().toString(36).slice(2,6);a.imported=1;a.src=/zepp/i.test(f.name)?'Zepp':a.source;D.acts.push(a);ok++;lastNew=a;if(a.date>=ws0)inW++;
   }catch(err){bad.push(f.name)}
  }
  D.acts.sort((x,y)=>y.date-x.date);save();renderStart();
- toast(`${ok} Training${ok===1?'':'s'} importiert`+(dup?` · ${dup} schon vorhanden`:'')+(bad.length?` · nicht lesbar: ${bad.join(', ')}`:''));
- if(ok===1){const n=D.acts.find(x=>x.imported&&!x._seen);if(n)openDetail(n.id)}
+ toast(`${ok} Training${ok===1?'':'s'} importiert`+(ok?(inW?` · ${inW} zähl${inW===1?'t':'en'} zu dieser Woche`:'')+(ok-inW?` · ${ok-inW} aus früheren Wochen (stehen im Verlauf und in der Statistik)`:''):'')+(dup?` · ${dup} schon vorhanden`:'')+(bad.length?` · nicht lesbar: ${bad.join(', ')}`:''));
+ if(ok===1&&lastNew)openDetail(lastNew.id);
 };
 
 /* Verlauf */
