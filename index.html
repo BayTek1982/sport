@@ -812,6 +812,7 @@ $('impFile').onchange=async e=>{
 /* Sicherung als Datei */
 const sicherText=()=>JSON.stringify({app:'bayazit-sport',v:2,datum:new Date().toISOString(),acts:D.acts,set:D.set});
 async function sichern(){const d=new Date(),z=n=>String(n).padStart(2,'0'),name=`bayazit-sport-sicherung-${d.getFullYear()}-${z(d.getMonth()+1)}-${z(d.getDate())}.json`,t=sicherText();
+ if(/claude/i.test(location.hostname)){toast('Im Claude-Fenster geht keine Datei. Bitte in den Einstellungen „Sicherung als Text“ benutzen.');return}
  try{let wo='Downloads';if(NATIVE)wo=(await BGEO.speichern({name,text:t})).ort;
   else{const u=URL.createObjectURL(new Blob([t],{type:'application/json'})),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),30000)}
   D.set.bk=Date.now();D.set.bkN=D.acts.length;save();toast(`${D.acts.length} Training${D.acts.length===1?'':'s'} gesichert: ${name} (${wo}). Zurückholen geht über „Importieren“.`);if(view==='start')renderStart()
