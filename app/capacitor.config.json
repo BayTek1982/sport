@@ -6,7 +6,6 @@
     "useLegacyBridge": true
   },
   "plugins": {
-    "SystemBars": { "style": "DARK" },
-    "LocalNotifications": { "smallIcon": "ic_stat_sport", "iconColor": "#ff7a1a" }
+    "SystemBars": { "style": "DARK" }
   }
 }

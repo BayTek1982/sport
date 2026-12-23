@@ -7,7 +7,6 @@
     "@capacitor/android": "9.2.0",
     "@capacitor/app": "9.0.3",
     "@capacitor/core": "9.2.0",
-    "@capacitor/local-notifications": "9.0.1",
     "@capacitor-community/background-geolocation": "2.0.1",
     "@capacitor-community/text-to-speech": "9.0.0"
   },
