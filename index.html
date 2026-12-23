@@ -153,6 +153,9 @@ nav.tabs button{position:relative}
 .lock{position:fixed;inset:0;z-index:80;background:#000;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;padding:20px;touch-action:none;user-select:none;-webkit-user-select:none}
 .lock .lt{font-family:"JetBrains Mono",monospace;font-weight:800;font-size:clamp(56px,min(18vw,12vh),120px);line-height:1}
 .lock .ld{font-family:"JetBrains Mono",monospace;font-size:clamp(24px,5vh,40px);color:#ffb37a}
+.kurs{display:grid;grid-template-columns:auto auto auto auto;gap:6px clamp(10px,3.5vw,24px);align-items:baseline;margin-top:clamp(4px,1.5vh,14px);padding:10px clamp(10px,3.5vw,20px);border:1px solid #263241;border-radius:16px;font-family:"JetBrains Mono",monospace;font-size:clamp(14px,4.3vw,24px);white-space:nowrap}
+.kurs b{text-align:left}.kurs span{text-align:right}.kurs .p{font-size:.72em}.kurs small{grid-column:1/-1;color:#8a99ad;font:12px/1.3 Inter,system-ui,sans-serif;text-align:center;white-space:normal}
+@media(max-width:330px){.kurs{grid-template-columns:auto auto auto}.kurs .p{display:none}}
 .lock .lh{color:#aab6c6;font-size:15px;max-width:22em}
 .lkbtn{position:relative;width:110px;height:110px;border-radius:50%;border:0;background:#1b2430;color:#fff;display:grid;place-items:center;margin-top:16px;touch-action:none}
 .lkbtn svg.r{position:absolute;inset:0;width:110px;height:110px;transform:rotate(-90deg)}
@@ -258,7 +261,7 @@ nav.tabs button{position:relative}
 </style>
 <div class="modal hidden" id="modal"><div class="sheet" id="sheet"></div></div>
 
-<div class="lock hidden" id="lock"><div class="lh" id="lkN"></div><div class="lt" id="lkT">00:00</div><div class="ld" id="lkD">0,00 km</div><div class="lh" id="lkP"></div>
+<div class="lock hidden" id="lock"><div class="lh" id="lkN"></div><div class="lt" id="lkT">00:00</div><div class="ld" id="lkD">0,00 km</div><div class="lh" id="lkP"></div><div class="kurs hidden" id="lkK"></div>
 <button class="lkbtn" id="lkBtn" aria-label="Zum Entsperren gedrückt halten"><svg class="r" viewBox="0 0 110 110"><circle cx="55" cy="55" r="50" fill="none" stroke="#2a3644" stroke-width="6"/><circle id="lkRing" cx="55" cy="55" r="50" fill="none" stroke="#ff7a1a" stroke-width="6" stroke-linecap="round" stroke-dasharray="0 400"/></svg><svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></button>
 <div class="lh">Gesperrt – zum Entsperren das Schloss 2 Sekunden gedrückt halten</div></div>
 <script src="leaflet/leaflet.js"></script>
@@ -284,7 +287,7 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 const CAP=window.Capacitor,NATIVE=!!(CAP&&typeof CAP.registerPlugin==='function'&&CAP.isNativePlatform&&CAP.isNativePlatform());
 const BGEO=NATIVE?CAP.registerPlugin('BackgroundGeolocation'):null,TTS=NATIVE?CAP.registerPlugin('TextToSpeech'):null;
 const KEY='bayazitSport.v1';
-const SET_DEF={weight:80,goal:20,voice:true,notif:true,skin:'auto',auto:true};
+const SET_DEF={weight:80,goal:20,voice:true,notif:true,skin:'auto',auto:true,kurs:true};
 let D={acts:[],set:{...SET_DEF},live:null},alt=[];
 try{const s=JSON.parse(localStorage.getItem(KEY));if(s){D.set=Object.assign({...SET_DEF},s.set||{});D.live=s.live||null;alt=s.acts||[]}}catch(e){}
 /* Speicher: Trainings liegen einzeln in der Datenbank (IndexedDB, viel Platz),
@@ -413,7 +416,7 @@ async function keepAwake(){try{wake=await navigator.wakeLock?.request('screen')}
 let hidAt=0;
 document.addEventListener('visibilitychange',()=>{
  if(document.visibilityState==='hidden'){hidAt=Date.now();if(L)saveLive(true);return}
- leiste();if($('pAkku'))akkuHint();
+ leiste();if($('pAkku'))akkuHint();if(kursT)kursLaden();
  if(!L)return;
  setTimeout(()=>{try{recenter()}catch(e){}},300);
  drainNative().then(()=>{try{recenter()}catch(e){}});
@@ -638,8 +641,25 @@ function detailMap(pts,c,neu){
 /* Sperre: blockiert alle Tasten, Entsperren durch 2 Sekunden Halten */
 let lkHold=null,lkStart=0;
 function drawLock(){if(!L)return;const t=el();$('lkN').textContent=SP[L.sport].n+(L.run?'':' · pausiert');$('lkT').textContent=fmtT(t);$('lkD').textContent=km(L.dist)+' km';$('lkP').textContent=SP[L.sport].gps?tempo(L.sport,L.dist,t):kcal(L.sport,t,L.dist)+' kcal'}
-function lockScreen(){if(!L)return;$('lock').classList.remove('hidden');drawLock();say('Gesperrt')}
-function unlock(){if($('lock').classList.contains('hidden'))return;$('lock').classList.add('hidden');cancelHold();setTimeout(()=>{try{recenter()}catch(e){}},50)}
+/* Bitcoin- und Ethereum-Kurs auf dem Sperrbildschirm: jede Minute, nur solange er sichtbar ist */
+let kurs=null,kursT=null;
+const holeJ=async u=>{const c=new AbortController(),t=setTimeout(()=>c.abort(),8000);try{const r=await fetch(u,{signal:c.signal,cache:'no-store'});if(!r.ok)throw 0;return await r.json()}finally{clearTimeout(t)}};
+const KQ=[
+ async()=>{const j=await holeJ('https://api.coingecko.com/api/v3/simple/price?ids=bitcoin,ethereum&vs_currencies=usd,eur&include_24hr_change=true'),z=x=>({usd:+x.usd,eur:+x.eur,p:x.usd_24h_change});return {btc:z(j.bitcoin),eth:z(j.ethereum)}},
+ async()=>{const g=async c=>{const x=(await holeJ('https://api.coinbase.com/v2/exchange-rates?currency='+c)).data.rates;return {usd:+x.USD,eur:+x.EUR}};const [btc,eth]=await Promise.all([g('BTC'),g('ETH')]);return {btc,eth}},
+ async()=>{const x=(await holeJ('https://api.kraken.com/0/public/Ticker?pair=XBTUSD,XBTEUR,ETHUSD,ETHEUR')).result;return {btc:{usd:+x.XXBTZUSD.c[0],eur:+x.XXBTZEUR.c[0]},eth:{usd:+x.XETHZUSD.c[0],eur:+x.XETHZEUR.c[0]}}}];
+async function kursLaden(){if(document.hidden)return;
+ for(const q of KQ){try{const k=await q();if([k.btc.usd,k.btc.eur,k.eth.usd,k.eth.eur].every(x=>x>0)){kurs={...k,t:Date.now()};break}}catch(e){}}
+ kursZeigen(true)}
+function kursZeigen(fertig){const e=$('lkK');if(!D.set.kurs){e.classList.add('hidden');return}e.classList.remove('hidden');
+ if(!kurs){e.innerHTML=`<small>${fertig?'Bitcoin- und Ethereum-Kurs gerade nicht erreichbar':'Kurse werden geladen …'}</small>`;return}
+ const g=n=>Math.round(n).toLocaleString('de-DE'),z=(n,x)=>`<b>${n}</b><span>${g(x.usd)} $</span><span>${g(x.eur)} €</span><span class="p" style="color:${x.p>=0?'#22c55e':'#ff6b6b'}">${x.p==null?'':(x.p>=0?'+':'−')+Math.abs(x.p).toLocaleString('de-DE',{minimumFractionDigits:1,maximumFractionDigits:1})+' %'}</span>`;
+ const alt=Date.now()-kurs.t>150000;
+ e.innerHTML=z('BTC',kurs.btc)+z('ETH',kurs.eth)+`<small${alt?' style="color:#f59e0b"':''}>Stand ${new Date(kurs.t).toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'})} Uhr${alt?' – gerade keine Verbindung':kurs.btc.p!=null?' · Prozent: letzte 24 Stunden':''}</small>`}
+function kursAn(){clearInterval(kursT);kursZeigen();if(!D.set.kurs)return;if(!kurs||Date.now()-kurs.t>30000)kursLaden();kursT=setInterval(kursLaden,60000)}
+function kursAus(){clearInterval(kursT);kursT=null}
+function lockScreen(){if(!L)return;$('lock').classList.remove('hidden');drawLock();kursAn();say('Gesperrt')}
+function unlock(){if($('lock').classList.contains('hidden'))return;$('lock').classList.add('hidden');kursAus();cancelHold();setTimeout(()=>{try{recenter()}catch(e){}},50)}
 function cancelHold(){cancelAnimationFrame(lkHold);lkHold=null;$('lkRing').setAttribute('stroke-dasharray','0 400')}
 $('btnLock').onclick=lockScreen;
 const lk=$('lock');['click','touchstart','touchmove','contextmenu','wheel'].forEach(ev=>lk.addEventListener(ev,e=>{if(!e.target.closest('#lkBtn'))e.preventDefault();e.stopPropagation()},{passive:false}));
@@ -939,6 +959,7 @@ $('btnSettings').onclick=()=>{
  </div>
  <label class="sw"><span>Live-Anzeige in der Benachrichtigungsleiste</span><input id="sN" type="checkbox" ${D.set.notif?'checked':''}></label>
  <label class="sw"><span>Auto-Pause: Zeit anhalten, wenn du stehen bleibst<br><small class="lbl">gilt ab dem nächsten Training</small></span><input id="sA" type="checkbox" ${D.set.auto?'checked':''}></label>
+ <label class="sw"><span>Bitcoin- und Ethereum-Kurs auf dem Sperrbildschirm</span><input id="sK" type="checkbox" ${D.set.kurs?'checked':''}></label>
  ${NATIVE?'<button id="sAk" style="width:100%;margin-bottom:12px">Akku-Sparen für diese App ausschalten</button>':''}
  <p class="lbl">Das Gewicht braucht die App nur, um die Kalorien zu schätzen.</p>
  <div class="panel" style="padding:14px;margin-bottom:12px"><div class="mono" style="font-weight:700">Sicherung</div><p class="lbl" style="margin:4px 0 10px">${D.set.bk?'Letzte Sicherung: '+new Date(D.set.bk).toLocaleDateString('de-DE')+' mit '+(D.set.bkN||0)+' Trainings':'Noch keine Sicherung gemacht.'}</p>
@@ -952,7 +973,7 @@ $('btnSettings').onclick=()=>{
  const readVo=()=>{const o=D.set.vo;o.dist=+$('vD').value;o.time=+$('vT').value;['time2','pace','split','kcal'].forEach(k=>o[k]=$('v_'+k).checked);o.voice=$('vV').value;o.rate=+$('vR').value};
  $('vR').oninput=()=>{$('vRt').textContent=sNum(+$('vR').value,2)};
  $('vTest').onclick=()=>{readVo();try{NATIVE?TTS.stop():speechSynthesis.cancel()}catch(e){}say('1 Kilometer geschafft. Zeit 6 Minuten 12 Sekunden. Durchschnittstempo 6 Minuten 12 pro Kilometer. Letzter Abschnitt 5 Minuten 58 pro Kilometer.',true)};
- $('sOk').onclick=()=>{D.set.weight=parseFloat($('sW').value)||80;D.set.goal=parseFloat($('sG').value)||20;D.set.voice=$('sV').checked;readVo();D.set.notif=$('sN').checked;D.set.auto=$('sA').checked;if(D.set.notif)askNotif();else clearNotif();
+ $('sOk').onclick=()=>{D.set.weight=parseFloat($('sW').value)||80;D.set.goal=parseFloat($('sG').value)||20;D.set.voice=$('sV').checked;readVo();D.set.notif=$('sN').checked;D.set.auto=$('sA').checked;D.set.kurs=$('sK').checked;if(D.set.notif)askNotif();else clearNotif();
   if(L){const o=D.set.vo;L.nD=o.dist?Math.floor(L.dist/o.dist):0;L.nT=o.time?Math.floor(el()/(o.time*60)):0;syncNat()}save();closeSheet();renderStart()};
  $('sCopy').onclick=async()=>{const t=sicherText();$('sIO').value=t;try{await navigator.clipboard.writeText(t);$('sMsg').textContent='Kopiert. In eine Notiz einfügen und aufheben.'}catch(e){$('sIO').select();$('sMsg').textContent='Text ist markiert – bitte selbst kopieren.'}};
  $('sIn').onclick=async()=>{try{const n=await einlesen($('sIO').value);closeSheet();renderStart();toast(n+(n===1?' Training':' Trainings')+' eingelesen.')}catch(e){$('sMsg').textContent='Das ist keine gültige Sicherung.'}};
