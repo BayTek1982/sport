@@ -156,6 +156,17 @@ nav.tabs button{position:relative}
 .kurs{display:grid;grid-template-columns:auto auto auto auto;gap:6px clamp(10px,3.5vw,24px);align-items:baseline;margin-top:clamp(4px,1.5vh,14px);padding:10px clamp(10px,3.5vw,20px);border:1px solid #263241;border-radius:16px;font-family:"JetBrains Mono",monospace;font-size:clamp(14px,4.3vw,24px);white-space:nowrap}
 .kurs b{text-align:left}.kurs span{text-align:right}.kurs .p{font-size:.72em}.kurs small{grid-column:1/-1;color:#8a99ad;font:12px/1.3 Inter,system-ui,sans-serif;text-align:center;white-space:normal}
 @media(max-width:330px){.kurs{grid-template-columns:auto auto auto}.kurs .p{display:none}}
+.lkinfo{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;align-items:stretch;max-width:100%}.lkinfo .kurs{align-content:center;margin-top:0}
+.wet{border:1px solid #263241;border-radius:16px;padding:10px 14px;text-align:left;font-size:14px;line-height:1.35;color:#dbe4ef;width:min(320px,100%)}
+.wet .w1{display:flex;align-items:center;gap:10px}.wet .w1 b{font:800 30px/1 "JetBrains Mono",monospace}.wet .w1 span{flex:1;min-width:0}.wet .w1 small,.wet .q{color:#8a99ad;font-size:12px}
+.wet .z{display:flex;gap:8px;align-items:center;margin-top:5px}.wet .z>svg{flex:none}.wet .z b{color:#fff}
+.wet .wa{border-radius:9px;padding:4px 9px;margin-bottom:6px;font-weight:700;color:#111;font-size:13px}
+.wet .st{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin-top:8px;padding-top:7px;border-top:1px solid #1d2733;text-align:center;font-size:12px}.wet .st svg{display:block;margin:2px auto}.wet .st i{font-style:normal;color:#7cc4ff}.wet .q{margin-top:5px;text-align:center}
+@media(max-height:900px){.lock{gap:6px!important;padding:12px!important}.lock .lt{font-size:clamp(44px,min(16vw,9vh),90px)!important}.lkbtn{margin-top:4px!important}}
+@media(max-height:760px){.lkbtn,.lkbtn svg.r{width:84px!important;height:84px!important}.lock .lt{font-size:clamp(40px,min(15vw,8vh),70px)!important}.lock .ld{font-size:24px!important}}
+@media(max-height:760px) and (max-width:599px){.wet .st,.wet .q,.kurs small,.wet .wa+.wa{display:none}.lkinfo{gap:6px}.wet{padding:8px 10px}}
+@media(min-width:600px){.lkinfo{flex-wrap:nowrap}.lkinfo .kurs{flex:none;font-size:15px;max-width:300px;gap:10px;padding:10px 14px}.lkinfo .wet{width:auto;min-width:320px}}
+.lock>*{flex:none}
 .lock .lh{color:#aab6c6;font-size:15px;max-width:22em}
 .lkbtn{position:relative;width:110px;height:110px;border-radius:50%;border:0;background:#1b2430;color:#fff;display:grid;place-items:center;margin-top:16px;touch-action:none}
 .lkbtn svg.r{position:absolute;inset:0;width:110px;height:110px;transform:rotate(-90deg)}
@@ -261,9 +272,9 @@ nav.tabs button{position:relative}
 </style>
 <div class="modal hidden" id="modal"><div class="sheet" id="sheet"></div></div>
 
-<div class="lock hidden" id="lock"><div class="lh" id="lkN"></div><div class="lt" id="lkT">00:00</div><div class="ld" id="lkD">0,00 km</div><div class="lh" id="lkP"></div><div class="kurs hidden" id="lkK"></div>
+<div class="lock hidden" id="lock"><div class="lh" id="lkN"></div><div class="lt" id="lkT">00:00</div><div class="ld" id="lkD">0,00 km</div><div class="lh" id="lkP"></div><div class="lkinfo"><div class="wet hidden" id="lkW"></div><div class="kurs hidden" id="lkK"></div></div>
 <button class="lkbtn" id="lkBtn" aria-label="Zum Entsperren gedrückt halten"><svg class="r" viewBox="0 0 110 110"><circle cx="55" cy="55" r="50" fill="none" stroke="#2a3644" stroke-width="6"/><circle id="lkRing" cx="55" cy="55" r="50" fill="none" stroke="#ff7a1a" stroke-width="6" stroke-linecap="round" stroke-dasharray="0 400"/></svg><svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></button>
-<div class="lh">Gesperrt – zum Entsperren das Schloss 2 Sekunden gedrückt halten</div></div>
+<div class="lh">Zum Entsperren 2 Sekunden halten</div></div>
 <script src="leaflet/leaflet.js"></script>
 <script>
 window.addEventListener('error',e=>{try{const d=document.createElement('div');d.style.cssText='position:fixed;left:10px;right:10px;bottom:90px;z-index:99;background:#b91c1c;color:#fff;padding:12px;border-radius:12px;font:13px/1.4 monospace';d.onclick=()=>d.remove();d.textContent='Fehler: '+e.message+' (Zeile '+e.lineno+') – bitte Screenshot an Claude';document.body.appendChild(d)}catch(x){}});
@@ -287,7 +298,7 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 const CAP=window.Capacitor,NATIVE=!!(CAP&&typeof CAP.registerPlugin==='function'&&CAP.isNativePlatform&&CAP.isNativePlatform());
 const BGEO=NATIVE?CAP.registerPlugin('BackgroundGeolocation'):null,TTS=NATIVE?CAP.registerPlugin('TextToSpeech'):null;
 const KEY='bayazitSport.v1';
-const SET_DEF={weight:80,goal:20,voice:true,notif:true,skin:'auto',auto:true,kurs:true};
+const SET_DEF={weight:80,goal:20,voice:true,notif:true,skin:'auto',auto:true,kurs:true,wetter:true};
 let D={acts:[],set:{...SET_DEF},live:null},alt=[];
 try{const s=JSON.parse(localStorage.getItem(KEY));if(s){D.set=Object.assign({...SET_DEF},s.set||{});D.live=s.live||null;alt=s.acts||[]}}catch(e){}
 /* Speicher: Trainings liegen einzeln in der Datenbank (IndexedDB, viel Platz),
@@ -416,7 +427,7 @@ async function keepAwake(){try{wake=await navigator.wakeLock?.request('screen')}
 let hidAt=0;
 document.addEventListener('visibilitychange',()=>{
  if(document.visibilityState==='hidden'){hidAt=Date.now();if(L)saveLive(true);return}
- leiste();if($('pAkku'))akkuHint();if(kursT)kursLaden();
+ leiste();if($('pAkku'))akkuHint();if(kursT)kursLaden();if(wetT)wetLaden();
  if(!L)return;
  setTimeout(()=>{try{recenter()}catch(e){}},300);
  drainNative().then(()=>{try{recenter()}catch(e){}});
@@ -641,6 +652,58 @@ function detailMap(pts,c,neu){
 /* Sperre: blockiert alle Tasten, Entsperren durch 2 Sekunden Halten */
 let lkHold=null,lkStart=0;
 function drawLock(){if(!L)return;const t=el();$('lkN').textContent=SP[L.sport].n+(L.run?'':' · pausiert');$('lkT').textContent=fmtT(t);$('lkD').textContent=km(L.dist)+' km';$('lkP').textContent=SP[L.sport].gps?tempo(L.sport,L.dist,t):kcal(L.sport,t,L.dist)+' kcal'}
+/* ===== Wetter auf dem Sperrbildschirm: Vorhersage von Open-Meteo, amtliche Warnungen vom Deutschen Wetterdienst (Bright Sky) ===== */
+let wet=null,wetT=null,wetLaeuft=false;
+const wOrt=()=>{const u=/[?&]ort=(-?[\d.]+),(-?[\d.]+)/.exec(location.search);if(u)return [+u[1],+u[2]]; /* nur zum Prüfen */
+ if(L&&L.cur)return L.cur;if(L&&L.la)return L.la;const a=D.acts.find(x=>x.pts&&x.pts.length);return a?a.pts[a.pts.length-1]:null};
+const WC=c=>c===0?['klar','sonne']:c<=2?['leicht bewölkt','halb']:c===3?['bedeckt','wolke']:c<=48?['Nebel','nebel']:c<=55?['Nieselregen','regen']:c<=57?['gefrierender Niesel','regen']:c<=65?[c===61?'leichter Regen':c===65?'starker Regen':'Regen','regen']:c<=67?['gefrierender Regen','regen']:c<=77?[c===71?'leichter Schneefall':c===75?'starker Schneefall':'Schneefall','schnee']:c<=82?['Regenschauer','regen']:c<=86?['Schneeschauer','schnee']:['Gewitter','blitz'];
+function wIcon(k,tag,g){const w='<path d="M7 17h10a4 4 0 0 0 .6-7.95A6 6 0 0 0 6.2 10.3 3.4 3.4 0 0 0 7 17Z" fill="#93a4b8"/>',so='<circle cx="12" cy="12" r="4.6" fill="#ffc53d"/><path d="M12 2.5v2.4M12 19.1v2.4M2.5 12h2.4M19.1 12h2.4M5.3 5.3 7 7M17 17l1.7 1.7M18.7 5.3 17 7M7 17l-1.7 1.7" stroke="#ffc53d" stroke-width="1.8" stroke-linecap="round"/>',mo='<path d="M19.5 14.2A8 8 0 0 1 9.8 4.5a8 8 0 1 0 9.7 9.7Z" fill="#cdd9ea"/>';
+ const hi=`<g transform="translate(0 -3)">${w}</g>`,b={sonne:tag?so:mo,halb:`<g transform="translate(7 -1) scale(.62)">${tag?so:mo}</g><g transform="translate(-1 3)">${w}</g>`,wolke:w,nebel:'<path d="M4 8h16M6 12h12M4 16h16" stroke="#93a4b8" stroke-width="2.2" stroke-linecap="round"/>',regen:hi+'<path d="m8 17-1 4M12.5 17l-1 4M17 17l-1 4" stroke="#4aa8ff" stroke-width="1.9" stroke-linecap="round"/>',schnee:hi+'<g fill="#e8f3ff"><circle cx="8" cy="18.5" r="1.4"/><circle cx="12.5" cy="20.5" r="1.4"/><circle cx="16.5" cy="18.5" r="1.4"/></g>',blitz:hi+'<path d="m13 14-4 5h3l-1 4 4.500-5.500h-3Z" fill="#ffc53d"/>'}[k];
+ return `<svg width="${g}" height="${g}" viewBox="0 0 24 24" fill="none" aria-hidden="true">${b}</svg>`}
+const HR=g=>['Nord','Nordost','Ost','Südost','Süd','Südwest','West','Nordwest'][Math.round(((g%360)+360)%360/45)%8];
+/* Laufrichtung aus den letzten rund 40 Metern */
+function richtung(){if(!L||!L.pts.length)return null;const p=L.pts,e=p[p.length-1];for(let i=p.length-2;i>=0&&!p[i+1][6];i--)if(hav(p[i],e)>=40){const r=Math.PI/180,y=Math.sin((e[1]-p[i][1])*r)*Math.cos(e[0]*r),x=Math.cos(p[i][0]*r)*Math.sin(e[0]*r)-Math.sin(p[i][0]*r)*Math.cos(e[0]*r)*Math.cos((e[1]-p[i][1])*r);return Math.atan2(y,x)/r}return null}
+async function wetLaden(){if(wetLaeuft||document.hidden||!D.set.wetter)return;const o=wOrt();if(!o){wetZeigen();return}
+ if(wet&&Date.now()-wet.t<6e5&&hav(wet.o,o)<4000){wetZeigen();return}
+ wetLaeuft=true;const la=o[0].toFixed(2),lo=o[1].toFixed(2); /* nur auf etwa 1 km genau abfragen */
+ try{const [w,a]=await Promise.all([holeJ(`https://api.open-meteo.com/v1/forecast?latitude=${la}&longitude=${lo}&current=temperature_2m,apparent_temperature,is_day,precipitation,weather_code,wind_speed_10m,wind_direction_10m,wind_gusts_10m&minutely_15=precipitation&forecast_minutely_15=13&hourly=temperature_2m,precipitation_probability,weather_code,is_day&forecast_hours=6&daily=sunrise,sunset,uv_index_max&forecast_days=2&timezone=auto&timeformat=unixtime`),
+   holeJ(`https://api.brightsky.dev/alerts?lat=${la}&lon=${lo}`).catch(()=>null)]);
+  if(!w.current||w.current.temperature_2m==null)throw 0;wet={t:Date.now(),o:[...o],w,a:a&&a.alerts||[]}
+ }catch(e){}finally{wetLaeuft=false}
+ wetZeigen(true)}
+const uz=t=>new Date(t).toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'});
+const inZeit=ms=>{const m=Math.round(ms/6e4);return m<60?`in ${m} Min.`:`in ${Math.floor(m/60)}:${String(m%60).padStart(2,'0')} Std.`};
+const schoen=s=>s.toLowerCase().split(' ').map(x=>['und','mit','vor','durch','in','bis'].includes(x)?x:x.charAt(0).toUpperCase()+x.slice(1)).join(' ');
+function wetRegen(w){const c=w.current,m=w.minutely_15||{time:[],precipitation:[]},n=Date.now(),art=c.weather_code>=71&&c.weather_code<=77||c.weather_code===85||c.weather_code===86?'Schnee':'Niederschlag',
+  q=m.time.map((t,i)=>({von:t*1e3-9e5,bis:t*1e3,n:m.precipitation[i]>=.1})).filter(x=>x.bis>n);
+ if(!q.length)return null;const h=Math.max(1,Math.round((q[q.length-1].bis-n)/36e5));
+ if(q[0].n){const e=q.find(x=>!x.n);return [e?`<b>${art}</b> bis etwa ${uz(e.von)}`:`<b>${art}</b>, hält länger an`,1]}
+ const s=q.find(x=>x.n);return s?[`<b>${art==='Schnee'?'Schnee':'Regen'} ab etwa ${uz(s.von)}</b> (${inZeit(s.von-n)})`,1]:[`Trocken in den nächsten ${h} Stunden`,0]}
+function wetZeigen(fertig){const e=$('lkW');if(!D.set.wetter){e.classList.add('hidden');return}e.classList.remove('hidden');
+ if(!wet){e.innerHTML=`<div class="q" style="margin:0">${fertig?'Wetter gerade nicht erreichbar':wOrt()?'Wetter wird geladen …':'Wetter: warte auf GPS …'}</div>`;return}
+ const {w}=wet,c=w.current,n=Date.now(),[txt,ic]=WC(c.weather_code),r=Math.round,te=x=>(r(x)<0?'−':'')+Math.abs(r(x))+'°',wa=[];
+ /* amtliche Warnungen zuerst, höchste Stufe oben */
+ const ST={minor:['#ffe066',1],moderate:['#ffa94d',2],severe:['#ff6b6b',3],extreme:['#e599f7',4]},da=new Set();
+ wet.a.filter(x=>x.status==='actual'&&x.response_type!=='allclear'&&(!x.expires||Date.parse(x.expires)>n)&&(!x.onset||Date.parse(x.onset)<n+216e5)).sort((x,y)=>(ST[y.severity]||[0,0])[1]-(ST[x.severity]||[0,0])[1])
+  .forEach(x=>{const nm=schoen(String(x.event_de||'Unwetter'));if(da.has(nm))return;da.add(nm);const an=x.onset&&Date.parse(x.onset)>n;wa.push([(ST[x.severity]||ST.minor)[0],`Warnung: ${nm.replace(/[<>&]/g,'')}${an?' ab '+uz(Date.parse(x.onset)):x.expires&&Date.parse(x.expires)-n<864e5?' bis '+uz(Date.parse(x.expires)):''}`])});
+ const hat=re=>[...da].some(x=>re.test(x)),C=c.weather_code;
+ if(C>=95&&!hat(/gewitter/i))wa.push(['#ff6b6b','Gewitter in der Nähe']);
+ if(c.temperature_2m<=1&&(c.precipitation>0||[56,57,66,67].includes(C)||C>=71&&C<=77||C===85||C===86)&&!hat(/glätte|glatteis|frost|schnee/i))wa.push(['#ffa94d','Glätte möglich']);
+ if(c.wind_gusts_10m>=50&&!hat(/böe|sturm|orkan/i))wa.push(['#ffa94d','Starke Windböen']);
+ const wi=r(c.wind_speed_10m),b=richtung();let rel='';if(b!=null&&wi>=8){const d=Math.abs(((c.wind_direction_10m-b+540)%360+360)%360-180);rel=d<50?'Gegenwind':d>130?'Rückenwind':'Seitenwind'}
+ const rg=wetRegen(w),su=(w.daily.sunset||[]).map(x=>x*1e3),sa=(w.daily.sunrise||[]).map(x=>x*1e3),nu=su.find(x=>x>n),na=sa.find(x=>x>n);
+ const sonne=nu&&(!na||nu<na)?`Sonnenuntergang <b>${uz(nu)}</b> (${inZeit(nu-n)})`:na?`Dunkel · Sonnenaufgang <b>${uz(na)}</b>`:'';
+ const uv=c.is_day&&w.daily.uv_index_max?r(w.daily.uv_index_max[0]):0,Z=(i,t)=>`<div class="z"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#8fb4d9" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${i}</svg><span>${t}</span></div>`;
+ const h=w.hourly,st=h.time.map((t,i)=>({t:t*1e3,i})).filter(x=>x.t>n).slice(0,4),alt=n-wet.t>27e5;
+ e.innerHTML=wa.slice(0,2).map(x=>`<div class="wa" style="background:${x[0]}">${x[1]}</div>`).join('')
+  +`<div class="w1">${wIcon(ic,c.is_day,40)}<b>${te(c.temperature_2m)}</b><span>${txt}<br><small>gefühlt ${te(c.apparent_temperature)}${uv>=3?` · UV ${uv}${uv>=6?', eincremen':''}`:''}</small></span></div>`
+  +Z(`<g transform="rotate(${r(c.wind_direction_10m+180)} 12 12)"><path d="M12 20V4M6 10l6-6 6 6"/></g>`,`${rel?`<b>${rel}</b>`:'Wind'} <b>${wi}</b> km/h aus ${HR(c.wind_direction_10m)}<br>Böen bis <b>${r(c.wind_gusts_10m)}</b> km/h`)
+  +(rg?Z('<path d="M12 3s6 6.500 6 11a6 6 0 0 1-12 0c0-4.500 6-11 6-11Z"/>',rg[0]):'')
+  +(sonne?Z('<path d="M3 19h18M6 15a6 6 0 0 1 12 0M12 3v3M4.500 7.500l1.500 1.500M19.500 7.500 18 9"/>',sonne):'')
+  +`<div class="st">${st.map(x=>`<div>${new Date(x.t).getHours()} Uhr${wIcon(WC(h.weather_code[x.i])[1],h.is_day[x.i],22)}${te(h.temperature_2m[x.i])} <i>${h.precipitation_probability[x.i]??0}%</i></div>`).join('')}</div>`
+  +`<div class="q"${alt?' style="display:block;color:#f59e0b"':''}>Stand ${uz(wet.t)}${alt?' – gerade keine Verbindung':' · Open-Meteo, DWD'}</div>`}
+function wetAn(){clearInterval(wetT);wetZeigen();if(!D.set.wetter)return;wetLaden();wetT=setInterval(wetLaden,20000)} /* lädt selbst nur alle 10 Minuten neu, sonst nur Anzeige */
+function wetAus(){clearInterval(wetT);wetT=null}
 /* Bitcoin- und Ethereum-Kurs auf dem Sperrbildschirm: jede Minute, nur solange er sichtbar ist */
 let kurs=null,kursT=null;
 const holeJ=async u=>{const c=new AbortController(),t=setTimeout(()=>c.abort(),8000);try{const r=await fetch(u,{signal:c.signal,cache:'no-store'});if(!r.ok)throw 0;return await r.json()}finally{clearTimeout(t)}};
@@ -658,8 +721,8 @@ function kursZeigen(fertig){const e=$('lkK');if(!D.set.kurs){e.classList.add('hi
  e.innerHTML=z('BTC',kurs.btc)+z('ETH',kurs.eth)+`<small${alt?' style="color:#f59e0b"':''}>Stand ${new Date(kurs.t).toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'})} Uhr${alt?' – gerade keine Verbindung':kurs.btc.p!=null?' · Prozent: letzte 24 Stunden':''}</small>`}
 function kursAn(){clearInterval(kursT);kursZeigen();if(!D.set.kurs)return;if(!kurs||Date.now()-kurs.t>30000)kursLaden();kursT=setInterval(kursLaden,60000)}
 function kursAus(){clearInterval(kursT);kursT=null}
-function lockScreen(){if(!L)return;$('lock').classList.remove('hidden');drawLock();kursAn();say('Gesperrt')}
-function unlock(){if($('lock').classList.contains('hidden'))return;$('lock').classList.add('hidden');kursAus();cancelHold();setTimeout(()=>{try{recenter()}catch(e){}},50)}
+function lockScreen(){if(!L)return;$('lock').classList.remove('hidden');drawLock();kursAn();wetAn();say('Gesperrt')}
+function unlock(){if($('lock').classList.contains('hidden'))return;$('lock').classList.add('hidden');kursAus();wetAus();cancelHold();setTimeout(()=>{try{recenter()}catch(e){}},50)}
 function cancelHold(){cancelAnimationFrame(lkHold);lkHold=null;$('lkRing').setAttribute('stroke-dasharray','0 400')}
 $('btnLock').onclick=lockScreen;
 const lk=$('lock');['click','touchstart','touchmove','contextmenu','wheel'].forEach(ev=>lk.addEventListener(ev,e=>{if(!e.target.closest('#lkBtn'))e.preventDefault();e.stopPropagation()},{passive:false}));
@@ -959,6 +1022,7 @@ $('btnSettings').onclick=()=>{
  </div>
  <label class="sw"><span>Live-Anzeige in der Benachrichtigungsleiste</span><input id="sN" type="checkbox" ${D.set.notif?'checked':''}></label>
  <label class="sw"><span>Auto-Pause: Zeit anhalten, wenn du stehen bleibst<br><small class="lbl">gilt ab dem nächsten Training</small></span><input id="sA" type="checkbox" ${D.set.auto?'checked':''}></label>
+ <label class="sw"><span>Wetter auf dem Sperrbildschirm</span><input id="sWe" type="checkbox" ${D.set.wetter?'checked':''}></label>
  <label class="sw"><span>Bitcoin- und Ethereum-Kurs auf dem Sperrbildschirm</span><input id="sK" type="checkbox" ${D.set.kurs?'checked':''}></label>
  ${NATIVE?'<button id="sAk" style="width:100%;margin-bottom:12px">Akku-Sparen für diese App ausschalten</button>':''}
  <p class="lbl">Das Gewicht braucht die App nur, um die Kalorien zu schätzen.</p>
@@ -973,7 +1037,7 @@ $('btnSettings').onclick=()=>{
  const readVo=()=>{const o=D.set.vo;o.dist=+$('vD').value;o.time=+$('vT').value;['time2','pace','split','kcal'].forEach(k=>o[k]=$('v_'+k).checked);o.voice=$('vV').value;o.rate=+$('vR').value};
  $('vR').oninput=()=>{$('vRt').textContent=sNum(+$('vR').value,2)};
  $('vTest').onclick=()=>{readVo();try{NATIVE?TTS.stop():speechSynthesis.cancel()}catch(e){}say('1 Kilometer geschafft. Zeit 6 Minuten 12 Sekunden. Durchschnittstempo 6 Minuten 12 pro Kilometer. Letzter Abschnitt 5 Minuten 58 pro Kilometer.',true)};
- $('sOk').onclick=()=>{D.set.weight=parseFloat($('sW').value)||80;D.set.goal=parseFloat($('sG').value)||20;D.set.voice=$('sV').checked;readVo();D.set.notif=$('sN').checked;D.set.auto=$('sA').checked;D.set.kurs=$('sK').checked;if(D.set.notif)askNotif();else clearNotif();
+ $('sOk').onclick=()=>{D.set.weight=parseFloat($('sW').value)||80;D.set.goal=parseFloat($('sG').value)||20;D.set.voice=$('sV').checked;readVo();D.set.notif=$('sN').checked;D.set.auto=$('sA').checked;D.set.kurs=$('sK').checked;D.set.wetter=$('sWe').checked;if(D.set.notif)askNotif();else clearNotif();
   if(L){const o=D.set.vo;L.nD=o.dist?Math.floor(L.dist/o.dist):0;L.nT=o.time?Math.floor(el()/(o.time*60)):0;syncNat()}save();closeSheet();renderStart()};
  $('sCopy').onclick=async()=>{const t=sicherText();$('sIO').value=t;try{await navigator.clipboard.writeText(t);$('sMsg').textContent='Kopiert. In eine Notiz einfügen und aufheben.'}catch(e){$('sIO').select();$('sMsg').textContent='Text ist markiert – bitte selbst kopieren.'}};
  $('sIn').onclick=async()=>{try{const n=await einlesen($('sIO').value);closeSheet();renderStart();toast(n+(n===1?' Training':' Trainings')+' eingelesen.')}catch(e){$('sMsg').textContent='Das ist keine gültige Sicherung.'}};
