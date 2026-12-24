@@ -689,10 +689,10 @@ async function wetLaden(){if(wetLaeuft||document.hidden||!D.set.wetter)return;co
 const uz=t=>new Date(t).toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'});
 const inZeit=ms=>{const m=Math.round(ms/6e4);return m<60?`in ${m} Min.`:`in ${Math.floor(m/60)}:${String(m%60).padStart(2,'0')} Std.`};
 const schoen=s=>s.toLowerCase().split(' ').map(x=>['und','mit','vor','durch','in','bis'].includes(x)?x:x.charAt(0).toUpperCase()+x.slice(1)).join(' ');
-function wetRegen(w){const c=w.current,m=w.minutely_15||{time:[],precipitation:[]},n=Date.now(),art=c.weather_code>=71&&c.weather_code<=77||c.weather_code===85||c.weather_code===86?'Schnee':'Niederschlag',
+function wetRegen(w){const c=w.current,m=w.minutely_15||{time:[],precipitation:[]},n=Date.now(),art=c.weather_code>=71&&c.weather_code<=77||c.weather_code===85||c.weather_code===86?'Schnee':'Regen',
   q=m.time.map((t,i)=>({von:t*1e3-9e5,bis:t*1e3,n:m.precipitation[i]>=.1})).filter(x=>x.bis>n);
  if(!q.length)return null;const h=Math.max(1,Math.round((q[q.length-1].bis-n)/36e5));
- if(q[0].n){const e=q.find(x=>!x.n);return [e?`<b>${art}</b> bis etwa ${uz(e.von)}`:`<b>${art}</b>, hält länger an`,1]}
+ if(q[0].n){const e=q.find(x=>!x.n);if(!(c.precipitation>0))return [`<b>${art==='Schnee'?'Schnee':'Regen'} jederzeit möglich</b>${e?` bis ${uz(e.von)}`:''}`,1];return [e?`<b>${art}</b> bis etwa ${uz(e.von)}`:`<b>${art}</b>, hält länger an`,1]}
  const s=q.find(x=>x.n);return s?[`<b>${art==='Schnee'?'Schnee':'Regen'} ab etwa ${uz(s.von)}</b> (${inZeit(s.von-n)})`,1]:[`Trocken in den nächsten ${h} Stunden`,0]}
 function wetZeigen(fertig){const e=$('lkW');if(!D.set.wetter){e.classList.add('hidden');return}e.classList.remove('hidden');
  if(!wet){e.innerHTML=`<div class="q" style="margin:0">${fertig?'Wetter gerade nicht erreichbar':wOrt()?'Wetter wird geladen …':'Wetter: warte auf GPS …'}</div>`;return}
