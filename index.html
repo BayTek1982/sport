@@ -164,8 +164,8 @@ nav.tabs button{position:relative}
 .wet .st{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin-top:8px;padding-top:7px;border-top:1px solid #1d2733;text-align:center;font-size:12px}.wet .st svg{display:block;margin:2px auto}.wet .st i{font-style:normal;color:#7cc4ff}.wet .q{margin-top:5px;text-align:center}
 @media(max-height:900px){.lock{gap:6px!important;padding:12px!important}.lock .lt{font-size:clamp(44px,min(16vw,9vh),90px)!important}.lkbtn{margin-top:4px!important}}
 @media(max-height:760px){.lkbtn,.lkbtn svg.r{width:84px!important;height:84px!important}.lock .lt{font-size:clamp(40px,min(15vw,8vh),70px)!important}.lock .ld{font-size:24px!important}}
-@media(max-height:760px) and (max-width:599px){.wet .st,.wet .q,.kurs small,.wet .wa+.wa{display:none}.lkinfo{gap:6px}.wet{padding:8px 10px}}
-@media(min-width:600px){.lkinfo{flex-wrap:nowrap}.lkinfo .kurs{flex:none;font-size:15px;max-width:300px;gap:10px;padding:10px 14px}.lkinfo .wet{width:auto;min-width:320px}}
+@media(max-height:760px) and (max-width:659px){.wet .st,.wet .q,.kurs small,.wet .wa+.wa{display:none}.lkinfo{gap:6px}.wet{padding:8px 10px}}
+@media(min-width:660px){.lkinfo{flex-wrap:nowrap}.lkinfo .kurs{flex:none;font-size:15px;max-width:300px;gap:10px;padding:10px 14px}.lkinfo .wet{width:auto;min-width:320px}}
 .lock>*{flex:none}
 .lock .lh{color:#aab6c6;font-size:15px;max-width:22em}
 .lkbtn{position:relative;width:110px;height:110px;border-radius:50%;border:0;background:#1b2430;color:#fff;display:grid;place-items:center;margin-top:16px;touch-action:none}
@@ -656,19 +656,34 @@ function drawLock(){if(!L)return;const t=el();$('lkN').textContent=SP[L.sport].n
 let wet=null,wetT=null,wetLaeuft=false;
 const wOrt=()=>{const u=/[?&]ort=(-?[\d.]+),(-?[\d.]+)/.exec(location.search);if(u)return [+u[1],+u[2]]; /* nur zum Prüfen */
  if(L&&L.cur)return L.cur;if(L&&L.la)return L.la;const a=D.acts.find(x=>x.pts&&x.pts.length);return a?a.pts[a.pts.length-1]:null};
-const WC=c=>c===0?['klar','sonne']:c<=2?['leicht bewölkt','halb']:c===3?['bedeckt','wolke']:c<=48?['Nebel','nebel']:c<=55?['Nieselregen','regen']:c<=57?['gefrierender Niesel','regen']:c<=65?[c===61?'leichter Regen':c===65?'starker Regen':'Regen','regen']:c<=67?['gefrierender Regen','regen']:c<=77?[c===71?'leichter Schneefall':c===75?'starker Schneefall':'Schneefall','schnee']:c<=82?['Regenschauer','regen']:c<=86?['Schneeschauer','schnee']:['Gewitter','blitz'];
+const WC=c=>c===0?['klar','sonne']:c<=2?['leicht bewölkt','halb']:c===3?['bedeckt','wolke']:c<=48?['Nebel','nebel']:c<=55?['Nieselregen','regen']:c<=57?['gefrierender Niesel','regen']:c<=65?[c===61?'leichter Regen':c===65?'starker Regen':'Regen','regen']:c<=67?['gefrierender Regen','regen']:c===68?['Schneeregen','schnee']:c<=77?[c===71?'leichter Schneefall':c===75?'starker Schneefall':'Schneefall','schnee']:c<=82?['Regenschauer','regen']:c<=86?['Schneeschauer','schnee']:c===89?['Hagel','schnee']:['Gewitter','blitz'];
 function wIcon(k,tag,g){const w='<path d="M7 17h10a4 4 0 0 0 .6-7.95A6 6 0 0 0 6.2 10.3 3.4 3.4 0 0 0 7 17Z" fill="#93a4b8"/>',so='<circle cx="12" cy="12" r="4.6" fill="#ffc53d"/><path d="M12 2.5v2.4M12 19.1v2.4M2.5 12h2.4M19.1 12h2.4M5.3 5.3 7 7M17 17l1.7 1.7M18.7 5.3 17 7M7 17l-1.7 1.7" stroke="#ffc53d" stroke-width="1.8" stroke-linecap="round"/>',mo='<path d="M19.5 14.2A8 8 0 0 1 9.8 4.5a8 8 0 1 0 9.7 9.7Z" fill="#cdd9ea"/>';
  const hi=`<g transform="translate(0 -3)">${w}</g>`,b={sonne:tag?so:mo,halb:`<g transform="translate(7 -1) scale(.62)">${tag?so:mo}</g><g transform="translate(-1 3)">${w}</g>`,wolke:w,nebel:'<path d="M4 8h16M6 12h12M4 16h16" stroke="#93a4b8" stroke-width="2.2" stroke-linecap="round"/>',regen:hi+'<path d="m8 17-1 4M12.5 17l-1 4M17 17l-1 4" stroke="#4aa8ff" stroke-width="1.9" stroke-linecap="round"/>',schnee:hi+'<g fill="#e8f3ff"><circle cx="8" cy="18.5" r="1.4"/><circle cx="12.5" cy="20.5" r="1.4"/><circle cx="16.5" cy="18.5" r="1.4"/></g>',blitz:hi+'<path d="m13 14-4 5h3l-1 4 4.500-5.500h-3Z" fill="#ffc53d"/>'}[k];
  return `<svg width="${g}" height="${g}" viewBox="0 0 24 24" fill="none" aria-hidden="true">${b}</svg>`}
 const HR=g=>['Nord','Nordost','Ost','Südost','Süd','Südwest','West','Nordwest'][Math.round(((g%360)+360)%360/45)%8];
 /* Laufrichtung aus den letzten rund 40 Metern */
 function richtung(){if(!L||!L.pts.length)return null;const p=L.pts,e=p[p.length-1];for(let i=p.length-2;i>=0&&!p[i+1][6];i--)if(hav(p[i],e)>=40){const r=Math.PI/180,y=Math.sin((e[1]-p[i][1])*r)*Math.cos(e[0]*r),x=Math.cos(p[i][0]*r)*Math.sin(e[0]*r)-Math.sin(p[i][0]*r)*Math.cos(e[0]*r)*Math.cos((e[1]-p[i][1])*r);return Math.atan2(y,x)/r}return null}
+/* Sonnenauf- und -untergang selbst berechnet (auf ein, zwei Minuten genau) */
+function sonnenZeit(la,lo,t){const R=Math.PI/180,d=Math.round(t/864e5-10957.5-.0009+lo/360),M=(357.5291+.98560028*(d+.0009-lo/360))%360,C=1.9148*Math.sin(M*R)+.02*Math.sin(2*M*R)+.0003*Math.sin(3*M*R),lam=(M+C+282.9372)%360,mit=d+.0009-lo/360+.0053*Math.sin(M*R)-.0069*Math.sin(2*lam*R),de=Math.asin(Math.sin(lam*R)*Math.sin(23.44*R)),h=Math.acos(Math.max(-1,Math.min(1,(Math.sin(-.833*R)-Math.sin(la*R)*Math.sin(de))/(Math.cos(la*R)*Math.cos(de)))))/R,ms=x=>(x+10957.5)*864e5;return [ms(mit-h/360),ms(mit+h/360)]}
+/* Vorhersage von Open-Meteo (Tageslimit möglich) */
+const wetOM=(la,lo)=>holeJ(`https://api.open-meteo.com/v1/forecast?latitude=${la}&longitude=${lo}&current=temperature_2m,apparent_temperature,is_day,precipitation,weather_code,wind_speed_10m,wind_direction_10m,wind_gusts_10m&minutely_15=precipitation&forecast_minutely_15=13&hourly=temperature_2m,precipitation_probability,weather_code,is_day&forecast_hours=6&daily=sunrise,sunset,uv_index_max&forecast_days=2&timezone=auto&timeformat=unixtime`).then(w=>{if(!w.current||w.current.temperature_2m==null)throw 0;return w});
+/* Ersatz: Messwerte und Vorhersage des Deutschen Wetterdienstes, in dieselbe Form gebracht */
+async function wetDWD(la,lo){const n=Date.now(),iso=t=>new Date(t).toISOString().slice(0,16)+'Z',von=Math.floor(n/36e5)*36e5;
+ const [c,v]=await Promise.all([holeJ(`https://api.brightsky.dev/current_weather?lat=${la}&lon=${lo}`),holeJ(`https://api.brightsky.dev/weather?lat=${la}&lon=${lo}&date=${iso(von)}&last_date=${iso(von+5*36e5)}`)]);
+ const x=c.weather,H=v.weather;if(!x||x.temperature==null||!H.length)throw 0;
+ const tage=[sonnenZeit(+la,+lo,n),sonnenZeit(+la,+lo,n+864e5)],tag=t=>tage.some(d=>t>d[0]&&t<d[1])?1:0;
+ const code=(cond,icon,nass,st)=>/thunder/.test(cond+icon)?95:nass?({snow:st?75:71,sleet:68,hail:89}[cond]||(st?65:61)):/clear/.test(icon)?0:/partly/.test(icon)?2:icon==='fog'||cond==='fog'?45:3;
+ const wv=x.wind_speed_10??H[0].wind_speed??0,p=x.precipitation_10||0,T=x.temperature,k=Math.pow(wv,.16),ts=H.map(h=>Date.parse(h.timestamp));
+ return {dwd:1,current:{temperature_2m:T,apparent_temperature:T<=10&&wv>4.8?13.12+.6215*T-11.37*k+.3965*T*k:T,is_day:tag(n),precipitation:p,weather_code:code(x.condition,x.icon||'',p>0,p>.7),wind_speed_10m:wv,wind_direction_10m:x.wind_direction_10??H[0].wind_direction??0,wind_gusts_10m:Math.max(x.wind_gust_speed_10||0,x.wind_gust_speed_60||0)||H[0].wind_gust_speed||wv},
+  /* stündlicher Niederschlag gilt jeweils für die Stunde davor */
+  minutely_15:{time:H.slice(1,4).flatMap((h,i)=>[45,30,15,0].map(m=>ts[i+1]/1e3-m*60)),precipitation:H.slice(1,4).flatMap(h=>Array(4).fill((h.precipitation||0)/2))},
+  hourly:{time:ts.map(t=>t/1e3),temperature_2m:H.map(h=>h.temperature),precipitation_probability:H.map(h=>h.precipitation_probability),weather_code:H.map(h=>code(h.condition,h.icon||'',(h.precipitation||0)>=.2,(h.precipitation||0)>4)),is_day:ts.map(tag)},
+  daily:{sunrise:tage.map(d=>d[0]/1e3),sunset:tage.map(d=>d[1]/1e3)}}}
 async function wetLaden(){if(wetLaeuft||document.hidden||!D.set.wetter)return;const o=wOrt();if(!o){wetZeigen();return}
  if(wet&&Date.now()-wet.t<6e5&&hav(wet.o,o)<4000){wetZeigen();return}
  wetLaeuft=true;const la=o[0].toFixed(2),lo=o[1].toFixed(2); /* nur auf etwa 1 km genau abfragen */
- try{const [w,a]=await Promise.all([holeJ(`https://api.open-meteo.com/v1/forecast?latitude=${la}&longitude=${lo}&current=temperature_2m,apparent_temperature,is_day,precipitation,weather_code,wind_speed_10m,wind_direction_10m,wind_gusts_10m&minutely_15=precipitation&forecast_minutely_15=13&hourly=temperature_2m,precipitation_probability,weather_code,is_day&forecast_hours=6&daily=sunrise,sunset,uv_index_max&forecast_days=2&timezone=auto&timeformat=unixtime`),
-   holeJ(`https://api.brightsky.dev/alerts?lat=${la}&lon=${lo}`).catch(()=>null)]);
-  if(!w.current||w.current.temperature_2m==null)throw 0;wet={t:Date.now(),o:[...o],w,a:a&&a.alerts||[]}
+ try{const [w,a]=await Promise.all([wetOM(la,lo).catch(()=>wetDWD(la,lo)),holeJ(`https://api.brightsky.dev/alerts?lat=${la}&lon=${lo}`).catch(()=>null)]);
+  wet={t:Date.now(),o:[...o],w,a:a&&a.alerts||[]}
  }catch(e){}finally{wetLaeuft=false}
  wetZeigen(true)}
 const uz=t=>new Date(t).toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'});
@@ -701,7 +716,7 @@ function wetZeigen(fertig){const e=$('lkW');if(!D.set.wetter){e.classList.add('h
   +(rg?Z('<path d="M12 3s6 6.500 6 11a6 6 0 0 1-12 0c0-4.500 6-11 6-11Z"/>',rg[0]):'')
   +(sonne?Z('<path d="M3 19h18M6 15a6 6 0 0 1 12 0M12 3v3M4.500 7.500l1.500 1.500M19.500 7.500 18 9"/>',sonne):'')
   +`<div class="st">${st.map(x=>`<div>${new Date(x.t).getHours()} Uhr${wIcon(WC(h.weather_code[x.i])[1],h.is_day[x.i],22)}${te(h.temperature_2m[x.i])} <i>${h.precipitation_probability[x.i]??0}%</i></div>`).join('')}</div>`
-  +`<div class="q"${alt?' style="display:block;color:#f59e0b"':''}>Stand ${uz(wet.t)}${alt?' – gerade keine Verbindung':' · Open-Meteo, DWD'}</div>`}
+  +`<div class="q"${alt?' style="display:block;color:#f59e0b"':''}>Stand ${uz(wet.t)}${alt?' – gerade keine Verbindung':w.dwd?' · Deutscher Wetterdienst':' · Open-Meteo, DWD'}</div>`}
 function wetAn(){clearInterval(wetT);wetZeigen();if(!D.set.wetter)return;wetLaden();wetT=setInterval(wetLaden,20000)} /* lädt selbst nur alle 10 Minuten neu, sonst nur Anzeige */
 function wetAus(){clearInterval(wetT);wetT=null}
 /* Bitcoin- und Ethereum-Kurs auf dem Sperrbildschirm: jede Minute, nur solange er sichtbar ist */
