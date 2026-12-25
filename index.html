@@ -16,24 +16,24 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="claude:search" content="Eine Sport-App zum Aufzeichnen von Laufen, Gehen, Radfahren, Wandern und mehr. Man startet ein Training, sieht live Zeit, Strecke, Tempo und Kalorien und speichert es im Verlauf mit Statistik und Wochenziel. Dunkler Terminal-Look mit großen Kacheln, ähnlich wie Strava oder Runtastic.">
 <link rel="manifest" href="manifest.json">
-<meta name="theme-color" content="#0b0f14">
+<meta name="theme-color" content="#05080d">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <link rel="stylesheet" href="leaflet/leaflet.css">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <style>
-:root{--bg:#0b0f14;--bg2:#121821;--card:#161d28;--line:#243042;--ink:#e8eef6;--mute:#8a99ad;--acc:#ff7a1a;--ok:#22c55e;--bad:#ef4444;color-scheme:dark}
-html[data-skin=hell]{--bg:#f3f5f8;--bg2:#e8ecf2;--card:#fff;--line:#d6dde7;--ink:#111827;--mute:#5b6676;color-scheme:light}
-html[data-skin=mitternacht]{--bg:#070b1d;--bg2:#0d1430;--card:#111a3d;--line:#22305e;--ink:#e6ebff;--mute:#8d9bd0}
-html[data-skin=grau]{--bg:#1d1f22;--bg2:#25282c;--card:#2c3035;--line:#3c4147;--ink:#eceef0;--mute:#a1a7ae}
-html[data-skin=schwarz]{--bg:#000;--bg2:#0a0a0a;--card:#111;--line:#262626;--ink:#f5f5f5;--mute:#8f8f8f}
-html[data-skin=sepia]{--bg:#efe4cf;--bg2:#e6d8bd;--card:#f8f0e0;--line:#d4c29f;--ink:#3b2f1e;--mute:#7a6648;color-scheme:light}
-@media (prefers-color-scheme:light){html[data-skin=auto]{--bg:#f3f5f8;--bg2:#e8ecf2;--card:#fff;--line:#d6dde7;--ink:#111827;--mute:#5b6676;color-scheme:light}}
+:root{--fill:#f5c542;--onfill:#1b1505;--bg:#05080d;--bg2:#0b1118;--card:#0f1620;--line:#1b2532;--line2:#36465b;--ink:#dfe6ef;--soft:#b9c4d2;--mute:#8c98a9;--acc:#f5c542;--onacc:#1b1505;--onc:#05080d;--ok:#1fcf8f;--bad:#f0605d;color-scheme:dark}
+html[data-skin=hell]{--bg:#f3f5f9;--bg2:#eaeff5;--card:#fff;--line:#dde3ec;--line2:#b7c2d1;--ink:#131a26;--soft:#3d4757;--mute:#5d6879;--acc:#946200;--onacc:#fff;--onc:#fff;--ok:#087f5b;--bad:#c62f2c;color-scheme:light}
+html[data-skin=mitternacht]{--bg:#070b1d;--bg2:#0c1330;--card:#111a3d;--line:#22305e;--line2:#3d4f8c;--ink:#e6ebff;--soft:#c3cdf2;--mute:#97a5d6}
+html[data-skin=grau]{--bg:#1d1f22;--bg2:#24272b;--card:#2c3035;--line:#3c4147;--line2:#5b626a;--ink:#eceef0;--soft:#ced2d6;--mute:#a7adb4}
+html[data-skin=schwarz]{--bg:#000;--bg2:#0a0a0a;--card:#111;--line:#262626;--line2:#444;--ink:#f5f5f5;--soft:#cfcfcf;--mute:#959595}
+html[data-skin=sepia]{--bg:#efe4cf;--bg2:#e6d8bd;--card:#f8f0e0;--line:#d4c29f;--line2:#b39d72;--ink:#3b2f1e;--soft:#574630;--mute:#6d5a3d;--acc:#8a5300;--onacc:#fff;--onc:#fff;--ok:#1d6b45;--bad:#a82f22;color-scheme:light}
+@media (prefers-color-scheme:light){html[data-skin=auto]{--bg:#f3f5f9;--bg2:#eaeff5;--card:#fff;--line:#dde3ec;--line2:#b7c2d1;--ink:#131a26;--soft:#3d4757;--mute:#5d6879;--acc:#946200;--onacc:#fff;--onc:#fff;--ok:#087f5b;--bad:#c62f2c;color-scheme:light}}
+@font-face{font-family:Inter;src:url(fonts/inter.woff2) format("woff2");font-weight:100 900;font-display:swap}
+@font-face{font-family:"JetBrains Mono";src:url(fonts/mono.woff2) format("woff2");font-weight:100 800;font-display:swap}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip;padding-bottom:84px}
 h1,h2,h3,.mono{font-family:"JetBrains Mono",ui-monospace,monospace;letter-spacing:-.02em}
-button,select,input,textarea{font:inherit;color:inherit}
+button,select,input,textarea{font:inherit;color:inherit;accent-color:var(--acc)}input[type=checkbox]{flex:none}
 button{cursor:pointer;min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card);padding:0 16px}
 button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 .wrap{max-width:1000px;margin:0 auto;padding:0 14px}
@@ -44,12 +44,14 @@ button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{ou
 <body>
 
 <style>
-header{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+header{position:sticky;top:0;z-index:20;background:var(--bg)}
 header .wrap{display:flex;align-items:center;gap:10px;min-height:58px}
-.logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:18px;flex:1}
+.logo{display:flex;align-items:center;gap:10px;font-family:"JetBrains Mono",monospace;font-weight:800;font-size:clamp(13px,4.1vw,17px);letter-spacing:.05em;white-space:nowrap;flex:1}
 .logo i{width:34px;height:34px;border-radius:10px;background:linear-gradient(135deg,#ffa53a,#ff5a1f);display:grid;place-items:center;color:#111}
 .back{display:inline-flex;align-items:center;gap:6px;text-decoration:none;color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:0 12px;min-height:40px;font-size:14px}
-#skin{min-height:40px;border-radius:12px;border:1px solid var(--line);background:var(--card);padding:0 8px;font-size:14px}
+#skin{height:44px;max-width:104px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--soft);padding:0 8px;font-size:14px}
+.gear{flex:none;width:44px;height:44px;padding:0;border-radius:14px;display:grid;place-items:center;color:var(--soft)}
+@media(max-width:359px){.logo i{display:none}.logo{letter-spacing:0;font-size:12.5px}#skin{max-width:72px;font-size:13px}.act{grid-template-columns:52px minmax(0,1fr) auto!important}.act .mini{width:52px!important;height:52px!important}#sheet .kpis{grid-template-columns:repeat(2,minmax(0,1fr))}#sheet .f2{grid-template-columns:minmax(0,1fr)}}
 </style>
 <header><div class="wrap">
   <a id="back" class="back hidden" href="https://start.kompassapps.de">← Kompass</a>
@@ -57,24 +59,26 @@ header .wrap{display:flex;align-items:center;gap:10px;min-height:58px}
   <select id="skin" aria-label="Farbschema">
     <option value="auto">Auto</option><option value="hell">Hell</option><option value="dunkel">Dunkel</option><option value="mitternacht">Mitternacht</option><option value="grau">Grau</option><option value="schwarz">Schwarz</option><option value="sepia">Sepia</option>
   </select>
+  <button class="gear" id="btnSettings" aria-label="Einstellungen"><svg width="22" height="22" viewBox="0 -960 960 960" fill="currentColor" aria-hidden="true"><path d="M417.65-74.02q-14.92 0-26.55-9.39-11.64-9.39-13.6-24.29l-15-94.23q-17.57-6.29-37.49-17.69-19.92-11.4-34.73-23.45l-85.76 40q-14.69 6.24-29.61 1.65-14.93-4.59-23.26-18.6L90.3-330.24q-8.47-13.48-4.85-28.31 3.62-14.84 16.33-24.32l79.76-59q-1.76-8.29-2.26-19.06-.5-10.78-.5-19.07 0-8.29.5-19.07.5-10.77 2.26-19.06l-79.76-58.76q-12.95-9.48-16.45-24.32-3.5-14.83 4.97-28.55l61.44-110.26q8.15-13.44 22.99-18.3 14.84-4.85 29.55 1.39l86.48 40q14.57-11.81 34.37-23.09 19.8-11.28 37.37-16.81l15-95.13q2-15.3 13.62-24.78 11.63-9.48 26.53-9.48h124.7q14.92 0 26.55 9.46 11.64 9.46 13.6 24.69l15 94.24q17.52 6.54 37.85 17.31 20.32 10.78 34.37 23.59l85.76-40q14.72-6.24 29.17-1.39 14.46 4.86 22.67 18.3l62.64 110.3q8.21 13.68 4.71 29.01-3.5 15.34-16.45 23.82l-80 56.76q1.76 9.28 2.38 20.06.62 10.79.62 20.08t-.62 19.56q-.62 10.27-2.38 19.56l80 57.76q12.95 8.48 16.45 23.82 3.5 15.33-4.7 28.95l-61.62 110.32q-8.33 13.77-23.14 18.48-14.8 4.71-29.49-1.53l-86.24-40q-14.81 12.05-34.11 23.83-19.3 11.78-37.87 17.31l-15 94.23q-1.96 14.9-13.6 24.29-11.63 9.39-26.55 9.39h-124.7ZM479.52-350q54 0 92-38t38-92q0-54-38-92t-92-38q-54 0-92 38t-38 92q0 54 38 92t92 38Z"/></svg></button>
 </div></header>
 
 <style>
 nav.tabs{position:fixed;bottom:0;left:0;right:0;z-index:30;background:var(--bg2);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding-bottom:env(safe-area-inset-bottom)}
 nav.tabs button{border:0;background:none;border-radius:0;min-height:64px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:12px;color:var(--mute)}
 nav.tabs button.on{color:var(--acc)}
-nav.tabs svg{width:22px;height:22px}
+nav.tabs svg{width:24px;height:24px}nav.tabs button{font-weight:600}
 .view{padding:18px 0 30px}
-h2{font-size:clamp(24px,5vw,34px);margin:4px 0 14px;line-height:1.1}
+h2{font-size:clamp(22px,5vw,30px);font-weight:800;letter-spacing:.03em;text-transform:uppercase;margin:4px 0 14px;line-height:1.1}
+.prep h2{text-transform:none;letter-spacing:0}
 .sub{color:var(--mute);margin:-8px 0 16px;font-size:15px}
 </style>
 <style>
-.runbar{position:fixed;left:10px;right:10px;bottom:calc(72px + env(safe-area-inset-bottom));z-index:31;display:flex;align-items:center;gap:12px;padding:10px 14px;border-radius:18px;border:0;color:#fff;text-align:left;box-shadow:0 8px 24px rgba(0,0,0,.35);min-height:64px}
-.runbar .ic{width:42px;height:42px;border-radius:12px;background:rgba(0,0,0,.22);display:grid;place-items:center;flex:none}
+.runbar{position:fixed;left:10px;right:10px;bottom:calc(72px + env(safe-area-inset-bottom));z-index:31;display:flex;align-items:center;gap:12px;padding:10px 14px;border-radius:18px;border:0;color:var(--onc);text-align:left;box-shadow:0 8px 24px rgba(0,0,0,.35);min-height:64px}
+.runbar .ic{width:42px;height:42px;display:grid;place-items:center;flex:none}
 .runbar b{font-family:"JetBrains Mono",monospace;font-size:18px;display:block}
 .runbar small{opacity:.9;font-size:13px}
 .runbar .t{margin-left:auto;font-family:"JetBrains Mono",monospace;font-weight:800;font-size:22px}
-.runbar .dot{width:10px;height:10px;border-radius:50%;background:#fff;flex:none;animation:pl 1.2s infinite}
+.runbar .dot{width:10px;height:10px;border-radius:50%;background:currentColor;flex:none;animation:pl 1.2s infinite}
 @keyframes pl{50%{opacity:.25}}
 body.hasrun{padding-bottom:160px}
 nav.tabs button .live{position:absolute;top:10px;margin-left:22px;width:9px;height:9px;border-radius:50%;background:var(--bad);animation:pl 1.2s infinite}
@@ -82,68 +86,63 @@ nav.tabs button{position:relative}
 </style>
 <button class="runbar hidden" id="runBar" aria-label="Zum laufenden Training"><span class="dot" id="rbDot"></span><span class="ic" id="rbIc"></span><span><b id="rbName"></b><small id="rbSub"></small></span><span class="t" id="rbT">00:00</span></button>
 <nav class="tabs" id="tabs">
-  <button data-v="start" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 11l9-7 9 7v9H3z"/></svg>Start</button>
-  <button data-v="live"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/></svg><span class="live hidden" id="tabDot"></span>Training</button>
-  <button data-v="verlauf"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg>Verlauf</button>
-  <button data-v="stats"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 20V10M12 20V4M19 20v-7"/></svg>Statistik</button>
+  <button data-v="start" class="on"><svg width="24" height="24" viewBox="0 -960 960 960" fill="currentColor" aria-hidden="true"><path d="M154.02-182.15v-386.89q0-16.17 7.09-30.59 7.1-14.42 20.02-23.87l257.85-193.57q17.83-13.67 40.86-13.67t41.18 13.67L778.87-623.5q12.92 9.45 20.14 23.87 7.21 14.42 7.21 30.59v386.89q0 28.33-20.02 48.23t-48.35 19.9H595.5q-14.42 0-24.24-9.82-9.83-9.82-9.83-24.25v-219.28q0-14.42-9.82-24.24-9.82-9.82-24.24-9.82h-94.74q-14.42 0-24.24 9.82-9.82 9.82-9.82 24.24v219.28q0 14.43-9.83 24.25-9.82 9.82-24.24 9.82H222.15q-28.33 0-48.23-19.9t-19.9-48.23Z"/></svg>Start</button>
+  <button data-v="live"><svg width="24" height="24" viewBox="0 -960 960 960" fill="currentColor" aria-hidden="true"><path d="M387.16-860q-13.98 0-23.32-9.51t-9.34-23.54q0-14.02 9.34-23.23 9.34-9.22 23.32-9.22h185.68q13.98 0 23.32 9.39 9.34 9.4 9.34 23.42 0 14.02-9.34 23.35-9.34 9.34-23.32 9.34H387.16Zm116.13 442.6q9.34-9.43 9.34-23.21v-165.22q0-13.77-9.46-23.2t-23.3-9.43q-13.83 0-23.16 9.43-9.34 9.43-9.34 23.2v165.22q0 13.78 9.46 23.21 9.46 9.42 23.3 9.42 13.83 0 23.16-9.42ZM337.89-98.97q-66.56-28.96-116.35-78.69-49.8-49.73-78.66-116.27-28.86-66.54-28.86-142.01 0-75.47 28.86-142.05 28.86-66.58 78.66-116.42 49.81-49.85 116.38-78.82Q404.5-802.2 480-802.2q67.48 0 126.58 22 59.09 22 105.33 62.24l30.24-30.24q9.96-9.95 23.53-9.95 13.58 0 23.54 10.07 9.95 10.08 9.95 23.66 0 13.57-9.95 23.53l-30 30q36.24 40.48 61.62 97.96 25.38 57.47 25.38 136.95 0 75.52-28.96 142.11-28.95 66.59-78.78 116.28-49.83 49.7-116.44 78.64Q555.43-70 479.94-70T337.89-98.97Z"/></svg><span class="live hidden" id="tabDot"></span>Training</button>
+  <button data-v="verlauf"><svg width="24" height="24" viewBox="0 -960 960 960" fill="currentColor" aria-hidden="true"><path d="M476.79-114.02q-143.21 0-246.03-95.86-102.83-95.86-115.02-236.58-1.72-13.46 7.86-23.64 9.57-10.18 24.23-10.42 13.69-.24 23.63 8.98 9.93 9.21 12.65 23.65 11.72 112.61 94.44 189.17 82.71 76.57 198.21 76.57 125.81 0 213.33-88.36 87.52-88.36 87.52-214.45 0-123.08-88.37-207.99-88.38-84.9-212.48-84.9-66.09 0-124.15 29.45-58.07 29.44-101.35 78.29h68.54q13.52 0 22.48 9t8.96 22.58q0 13.57-8.96 22.55T319.8-607H171.52q-14.67 0-24.37-9.7-9.69-9.69-9.69-24.37v-147.28q0-13.51 8.86-22.35 8.85-8.84 22.43-8.84 13.57 0 22.46 8.84 8.88 8.84 8.88 22.35v72.18q52.71-60.53 124.45-95.29 71.74-34.76 152.22-34.76 76.2 0 143.27 28.6 67.08 28.6 117.47 77.94 50.4 49.34 79.32 115.41Q845.74-558.2 845.74-482q0 76.2-28.92 143.27-28.92 67.07-79.32 116.91-50.39 49.84-117.47 78.82-67.07 28.98-143.24 28.98Zm35.64-379.92 113.28 110.99q9.77 9.75 9.77 22.7t-9.6 22.49q-9.6 9.72-22.14 9.72-12.53 0-22.13-9.72L459.76-457.61q-5.48-5.24-7.72-11.42-2.24-6.18-2.24-13.21V-651.8q0-13.52 8.96-22.36 8.95-8.84 22.45-8.84 13.51 0 22.37 8.84 8.85 8.84 8.85 22.36v157.86Z"/></svg>Verlauf</button>
+  <button data-v="stats"><svg width="24" height="24" viewBox="0 -960 960 960" fill="currentColor" aria-hidden="true"><path d="M694.78-154.02q-14.66 0-24.48-9.82t-9.82-24.25v-220.24q0-14.42 9.82-24.36t24.48-9.94h77.13q14.43 0 24.37 9.94 9.94 9.94 9.94 24.36v220.24q0 14.43-9.94 24.25t-24.37 9.82h-77.13Zm-253.35 0q-14.42 0-24.24-9.82-9.82-9.82-9.82-24.25v-583.82q0-14.43 9.82-24.37 9.82-9.94 24.24-9.94h77.14q14.42 0 24.24 9.94 9.82 9.94 9.82 24.37v583.82q0 14.43-9.82 24.25t-24.24 9.82h-77.14Zm-253.34 0q-14.43 0-24.25-9.82t-9.82-24.25v-383.82q0-14.43 9.82-24.37 9.82-9.94 24.25-9.94h77.37q14.42 0 24.24 9.94 9.82 9.94 9.82 24.37v383.82q0 14.43-9.82 24.25t-24.24 9.82h-77.37Z"/></svg>Statistik</button>
 </nav>
 
 <style>
-.hero{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:12px;margin-bottom:14px}
-@media(max-width:640px){.hero{grid-template-columns:minmax(0,1fr)}}
-.panel{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:18px}
-.ring{display:flex;align-items:center;gap:18px}
-.ring svg{flex:none}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px}
 .big{font-family:"JetBrains Mono",monospace;font-weight:800;font-size:clamp(30px,7vw,44px);line-height:1}
 .lbl{color:var(--mute);font-size:13px}
 .kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .kpi{background:var(--bg2);border-radius:14px;padding:12px}
 .kpi b{display:block;font-family:"JetBrains Mono",monospace;font-size:clamp(14px,4.6vw,20px);white-space:nowrap}
-@media(max-width:340px){.kpi{padding:8px}.kpi .lbl{font-size:12px}.panel{padding:12px}.ring{gap:10px}.ring>svg{width:92px;height:92px}}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
-.tile{position:relative;text-align:left;border-radius:20px;padding:16px;min-height:132px;display:flex;flex-direction:column;justify-content:space-between;background:var(--card);border:1px solid var(--line);overflow:hidden}
-.tile::after{content:"";position:absolute;right:-30px;bottom:-30px;width:110px;height:110px;border-radius:50%;background:var(--c);opacity:.14}
-.tile .ic{width:46px;height:46px;border-radius:14px;background:var(--c);display:grid;place-items:center;color:#fff}
+@media(max-width:340px){.kpi{padding:8px}.kpi .lbl{font-size:12px}.panel{padding:12px}}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+@media(min-width:600px){.grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.tile{text-align:left;border-radius:18px;padding:0 10px;min-height:84px;display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);font-weight:600;font-size:15px}
+.tile:active{border-color:var(--c)}
+.tile .ic{flex:none;width:48px;height:48px;border-radius:14px;background:color-mix(in srgb,var(--c) 11%,var(--bg2));display:grid;place-items:center;color:var(--c)}
 .tile .ic svg{width:32px;height:32px}
-.tile b{font-family:"JetBrains Mono",monospace;font-size:17px}
-.tile small{display:block;color:var(--mute);font-size:13px}
+@media(min-width:600px){.tile{flex-direction:column;align-items:flex-start;justify-content:center;padding:12px 14px;min-height:108px;gap:8px}}
+@media(max-width:340px){.tile{flex-direction:column;align-items:flex-start;padding:10px;gap:6px}}
+.week{margin-bottom:12px}
+.week .top{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;font-family:"JetBrains Mono",monospace;font-weight:800;line-height:1.1}
+.week .top b{font-size:clamp(38px,11vw,50px);letter-spacing:-.03em}.week .top span{font-size:19px;color:var(--mute)}
+.wd{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;height:66px;margin:14px 0}
+.wd div{display:flex;flex-direction:column;justify-content:flex-end;gap:6px;text-align:center;font-size:12px;line-height:16px;color:var(--mute)}
+.wd i{display:block;border-radius:5px;background:var(--line)}.wd .an i{background:var(--fill)}.wd .heute{color:var(--ink);font-weight:700}
+.week .sum{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;border-top:1px solid var(--line);padding-top:12px;font-size:14px;color:var(--soft)}
 .row{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
-.row button{flex:1 1 160px}
-.pri{background:var(--acc);color:#111;border-color:transparent;font-weight:700}
+.row button{flex:1 1 160px;font-weight:600}
+.pri{background:var(--fill);color:var(--onfill);border-color:transparent;font-weight:700}
 .note{font-size:13px;color:var(--mute);margin-top:10px}
 </style>
 <main class="wrap">
 <section class="view" id="v-start">
-  <h2>Was machst du heute?</h2>
-  <p class="sub">Sportart wählen, dann auf Start drücken.</p>
   <div id="bkHint"></div>
-  <div class="hero">
-    <div class="panel ring">
-      <svg id="goalRing" width="120" height="120" viewBox="0 0 120 120"></svg>
-      <div><div class="lbl">Wochenziel</div><div class="big" id="goalTxt">0 km</div><div class="lbl" id="goalSub"></div></div>
-    </div>
-    <div class="panel"><div class="lbl" style="margin-bottom:8px">Diese Woche</div><div class="kpis" id="weekKpis"></div></div>
-  </div>
+  <div class="panel week" id="weekBox"></div>
   <div class="grid" id="sportGrid"></div>
   <div id="weekList" style="margin-top:14px"></div>
   <div class="row">
     <button id="btnManual">+ Training nachtragen</button>
     <button id="btnImport">Zepp / GPX importieren</button><input type="file" id="impFile" accept=".fit,.tcx,.gpx,.json,application/json,application/octet-stream,application/gpx+xml,application/xml,text/xml" multiple hidden>
-    <button id="btnSettings">Einstellungen</button>
   </div>
   
 </section>
 
 <style>
 .livehead{display:flex;align-items:center;gap:12px;margin-bottom:12px}
-.livehead .ic{width:48px;height:48px;border-radius:14px;display:grid;place-items:center;color:#fff}
+.livehead .ic{width:48px;height:48px;border-radius:14px;display:grid;place-items:center;color:var(--onc)}
 .livehead .ic svg{width:34px;height:34px}
-.gps{margin-left:auto;font-size:13px;padding:6px 10px;border-radius:99px;background:var(--bg2);color:var(--mute)}
-.gps.ok{color:var(--ok)}.gps.warn{color:#f59e0b}
-.clock{font-family:"JetBrains Mono",monospace;font-weight:800;font-size:clamp(44px,min(14vw,9vh),96px);line-height:1;text-align:center;margin:4px 0 10px}
+.gps{margin-left:auto;font-size:13px;font-weight:600;color:var(--mute)}
+.gps.ok{color:var(--ok)}.gps.warn{color:var(--acc)}
+.clock{font-family:"JetBrains Mono",monospace;font-weight:800;font-size:clamp(48px,min(23vw,13vh),110px);letter-spacing:-.05em;line-height:1;text-align:center;margin:6px 0 12px}
 .lg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-.lg .kpi b{font-size:clamp(14px,4.4vw,28px)}.lg .lbl{white-space:nowrap}
-.map{position:relative;isolation:isolate;z-index:0;margin-top:12px;height:clamp(150px,calc(100dvh - 480px),420px);background:var(--bg2);border-radius:20px;border:1px solid var(--line);overflow:hidden}
+.lg .kpi{background:var(--card);border:1px solid var(--line)}.lg .kpi b{font-size:clamp(16px,5.6vw,30px)}.lg .lbl{white-space:nowrap}
+.map{position:relative;isolation:isolate;z-index:0;margin-top:12px;height:clamp(150px,calc(100dvh - 530px),420px);background:var(--bg2);border-radius:18px;border:1px solid var(--line);overflow:hidden}
 .map .lm{width:100%;height:100%;background:var(--bg2)}
 .recenter{position:absolute;right:10px;bottom:10px;z-index:500;width:48px;height:48px;padding:0;border-radius:14px;display:grid;place-items:center;background:var(--card)}
 .leaflet-control-attribution{font-size:10px!important}
@@ -152,12 +151,12 @@ nav.tabs button{position:relative}
 .toast{position:fixed;left:12px;right:12px;top:70px;z-index:90;background:#f59e0b;color:#111;border-radius:16px;padding:14px 16px;font-size:15px;box-shadow:0 8px 24px rgba(0,0,0,.35)}
 .lock{position:fixed;inset:0;z-index:80;background:#000;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;padding:20px;touch-action:none;user-select:none;-webkit-user-select:none}
 .lock .lt{font-family:"JetBrains Mono",monospace;font-weight:800;font-size:clamp(56px,min(18vw,12vh),120px);line-height:1}
-.lock .ld{font-family:"JetBrains Mono",monospace;font-size:clamp(24px,5vh,40px);color:#ffb37a}
-.kurs{display:grid;grid-template-columns:auto auto auto auto;gap:6px clamp(10px,3.5vw,24px);align-items:baseline;margin-top:clamp(4px,1.5vh,14px);padding:10px clamp(10px,3.5vw,20px);border:1px solid #263241;border-radius:16px;font-family:"JetBrains Mono",monospace;font-size:clamp(14px,4.3vw,24px);white-space:nowrap}
+.lock .ld{font-family:"JetBrains Mono",monospace;font-size:clamp(24px,5vh,40px);color:#f5c542}
+.kurs{display:grid;grid-template-columns:auto auto auto auto;gap:6px clamp(10px,3.5vw,24px);align-items:baseline;margin-top:clamp(4px,1.5vh,14px);padding:10px clamp(10px,3.5vw,20px);border:1px solid #1b2532;background:#0b1118;border-radius:18px;font-family:"JetBrains Mono",monospace;font-size:clamp(14px,4.3vw,24px);white-space:nowrap}
 .kurs b{text-align:left}.kurs span{text-align:right}.kurs .p{font-size:.72em}.kurs small{grid-column:1/-1;color:#8a99ad;font:12px/1.3 Inter,system-ui,sans-serif;text-align:center;white-space:normal}
 @media(max-width:330px){.kurs{grid-template-columns:auto auto auto}.kurs .p{display:none}}
 .lkinfo{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;align-items:stretch;max-width:100%}.lkinfo .kurs{align-content:center;margin-top:0}
-.wet{border:1px solid #263241;border-radius:16px;padding:10px 14px;text-align:left;font-size:14px;line-height:1.35;color:#dbe4ef;width:min(320px,100%)}
+.wet{border:1px solid #1b2532;background:#0b1118;border-radius:18px;padding:10px 14px;text-align:left;font-size:14px;line-height:1.35;color:#dbe4ef;width:min(320px,100%)}
 .wet .w1{display:flex;align-items:center;gap:10px}.wet .w1 b{font:800 30px/1 "JetBrains Mono",monospace}.wet .w1 span{flex:1;min-width:0}.wet .w1 small,.wet .q{color:#8a99ad;font-size:12px}
 .wet .z{display:flex;gap:8px;align-items:center;margin-top:5px}.wet .z>svg{flex:none}.wet .z b{color:#fff}
 .wet .wa{border-radius:9px;padding:4px 9px;margin-bottom:6px;font-weight:700;color:#111;font-size:13px}
@@ -171,13 +170,14 @@ nav.tabs button{position:relative}
 .lkbtn{position:relative;width:110px;height:110px;border-radius:50%;border:0;background:#1b2430;color:#fff;display:grid;place-items:center;margin-top:16px;touch-action:none}
 .lkbtn svg.r{position:absolute;inset:0;width:110px;height:110px;transform:rotate(-90deg)}
 .ctrl3{grid-template-columns:repeat(3,minmax(0,1fr))!important;position:sticky;bottom:calc(65px + env(safe-area-inset-bottom));z-index:5;background:var(--bg);padding:8px 0;margin-top:6px!important}
-.ctrl3 button{padding:0 4px;font-size:clamp(14px,4.2vw,18px)!important;min-height:58px!important;display:flex;align-items:center;justify-content:center;gap:6px}
-@media(max-width:380px){.ctrl3 button{flex-direction:column;gap:0}.ctrl3 button svg{width:20px;height:20px}}
-.hint{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--acc);border-radius:14px;padding:12px 14px;margin:0 0 12px;font-size:14px;text-align:left}.hint button{margin-top:8px;width:100%}
+.ctrl3 button{padding:0 4px;font-size:14px!important;min-height:68px!important;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+#btnPause{background:var(--fill);color:var(--onfill);border-color:transparent}#btnLock{border-color:var(--line2)}
+.lw:not(.hidden)+.map{height:clamp(130px,calc(100dvh - 555px),420px);margin-top:10px}.lw{display:flex;align-items:center;gap:10px;margin-top:10px;padding:11px 14px;border-radius:14px;background:var(--card);border:1px solid var(--line);font-size:14px;color:var(--soft)}.lw svg{flex:none;color:#4c9aff}.lw span{flex:1}.lw b{color:var(--ink);font-family:"JetBrains Mono",monospace}
+.hint{background:var(--card);border:1px solid var(--line);border-color:var(--acc);border-radius:14px;padding:12px 14px;margin:0 0 12px;font-size:14px;text-align:left}.hint button{margin-top:8px;width:100%}
 .map>svg{width:100%;height:100%}
 .ctrl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:14px}
 .ctrl button{min-height:64px;font-size:18px;font-weight:700;border-radius:18px}
-.stop{background:var(--bad);color:#fff;border-color:transparent}
+.stop{background:var(--card);color:var(--bad);border-color:var(--bad)}
 .empty{text-align:center;padding:40px 10px;color:var(--mute)}
 .splits{margin-top:14px}
 .split{display:grid;grid-template-columns:3em minmax(0,1fr) 5.5em;gap:8px;align-items:center;font-size:14px;padding:4px 0}
@@ -185,10 +185,10 @@ nav.tabs button{position:relative}
 </style>
 <style>
 .prep{text-align:center;padding:10px 0}
-.prep .pic{width:min(96px,13vh);height:min(96px,13vh);border-radius:26px;margin:4px auto 10px;display:grid;place-items:center;color:#fff}
+.prep .pic{width:min(96px,13vh);height:min(96px,13vh);border-radius:26px;margin:4px auto 10px;display:grid;place-items:center;color:var(--onc)}
 .prep .pic svg{width:64px;height:64px}
 .prep h2{margin-bottom:6px}
-.go{width:min(220px,60vw,32vh);height:min(220px,60vw,32vh);border-radius:50%;margin:16px auto 12px;display:grid;place-items:center;font-family:"JetBrains Mono",monospace;font-weight:800;font-size:clamp(30px,6vh,56px);color:#fff;border:0;box-shadow:0 0 0 10px color-mix(in srgb,var(--c) 25%,transparent)}
+.go{width:min(220px,60vw,32vh);height:min(220px,60vw,32vh);border-radius:50%;margin:16px auto 12px;display:grid;place-items:center;font-family:"JetBrains Mono",monospace;font-weight:800;font-size:clamp(30px,6vh,56px);color:var(--onc);border:0;box-shadow:0 0 0 10px color-mix(in srgb,var(--c) 25%,transparent)}
 .cd{font-family:"JetBrains Mono",monospace;font-weight:800;font-size:clamp(90px,30vw,160px);line-height:1;margin:40px 0}
 </style>
 <section class="view hidden" id="v-live">
@@ -207,25 +207,26 @@ nav.tabs button{position:relative}
     <div class="livehead"><div class="ic" id="liveIc"></div><div><b class="mono" id="liveName" style="font-size:20px"></b><div class="lbl" id="liveState">läuft</div></div><span class="gps" id="gpsTag">GPS …</span></div>
     <div class="clock" id="liveClock">00:00</div>
     <div class="lg">
-      <div class="kpi"><span class="lbl">Strecke</span><b id="lDist">0,00 km</b></div>
+      <div class="kpi"><span class="lbl">Kilometer</span><b id="lDist">0,00</b></div>
       <div class="kpi"><span class="lbl" id="lPaceL">Tempo</span><b id="lPace">–</b></div>
-      <div class="kpi"><span class="lbl">Kalorien</span><b id="lKcal">0</b></div>
+      <div class="kpi"><span class="lbl">kcal</span><b id="lKcal">0</b></div>
     </div>
+    <div class="lw hidden" id="liveWet"></div>
     <div class="map" id="liveMap"></div>
-    <div class="ctrl ctrl3"><button id="btnPause">Pause</button><button id="btnLock" aria-label="Bildschirm sperren"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg> Sperren</button><button class="stop" id="btnStop">Beenden</button></div>
+    <div class="ctrl ctrl3"><button id="btnPause"></button><button id="btnLock" aria-label="Bildschirm sperren"><svg width="28" height="28" viewBox="0 -960 960 960" fill="currentColor" aria-hidden="true"><path d="M222.15-74.5q-28.1 0-48.12-20.01-20.01-20.02-20.01-48.12v-429.7q0-28.2 20.01-48.28 20.02-20.09 48.12-20.09h65.22v-90.73q0-80.37 56.27-136.86 56.26-56.49 136.41-56.49t136.36 56.49q56.22 56.49 56.22 136.86v90.73h65.22q28.2 0 48.28 20.09 20.09 20.08 20.09 48.28v429.7q0 28.1-20.09 48.12-20.08 20.01-48.28 20.01h-515.7ZM534.5-302.51q22.5-22.03 22.5-52.97 0-30-22.67-54.5t-54.5-24.5q-31.83 0-54.33 24.5t-22.5 55q0 30.5 22.67 52.5t54.5 22q31.83 0 54.33-22.03Zm-179-338.19h249v-90.68q0-52.39-36.15-88.71-36.15-36.32-88.18-36.32-52.02 0-88.34 36.32-36.33 36.32-36.33 88.71v90.68Z"/></svg>Sperren</button><button class="stop" id="btnStop"><svg width="28" height="28" viewBox="0 -960 960 960" fill="currentColor" aria-hidden="true"><path d="M234.02-302.15v-355.7q0-28.45 19.89-48.41 19.89-19.96 48.24-19.96h355.7q28.45 0 48.41 19.96 19.96 19.96 19.96 48.41v355.7q0 28.35-19.96 48.24t-48.41 19.89h-355.7q-28.35 0-48.24-19.89t-19.89-48.24Z"/></svg>Beenden</button></div>
     <div class="splits" id="liveSplits"></div>
   </div>
 </section>
 
 <style>
-.act{display:grid;grid-template-columns:72px minmax(0,1fr) auto;gap:12px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:10px;margin-bottom:8px;text-align:left;width:100%}
+.act b{font-size:15px}.act{display:grid;grid-template-columns:72px minmax(0,1fr) auto;gap:12px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:10px;margin-bottom:8px;text-align:left;width:100%}
 .act .mini{width:72px;height:72px;border-radius:12px;background:var(--bg2);display:grid;place-items:center;overflow:hidden}
 .act .mini svg{width:100%;height:100%}
 .act b{font-family:"JetBrains Mono",monospace}
 .act .r{text-align:right;font-family:"JetBrains Mono",monospace;font-weight:700}
 .chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;margin-bottom:10px}
 .chip{flex:none;min-height:38px;border-radius:99px;font-size:14px}
-.chip.on{background:var(--acc);color:#111;border-color:transparent;font-weight:700}
+.chip.on{background:var(--fill);color:var(--onfill);border-color:transparent;font-weight:700}
 </style>
 <section class="view hidden" id="v-verlauf">
   <h2>Verlauf</h2>
@@ -236,7 +237,7 @@ nav.tabs button{position:relative}
 <style>
 .bars{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;align-items:end;height:180px;margin-top:10px}
 .bar{display:flex;flex-direction:column;align-items:center;justify-content:end;height:100%;gap:4px;font-size:12px;color:var(--mute)}
-.bar i{display:block;width:100%;border-radius:8px 8px 4px 4px;background:var(--acc);min-height:3px}
+.bar i{display:block;width:100%;border-radius:8px 8px 4px 4px;background:var(--fill);min-height:3px}
 .bar span{font-family:"JetBrains Mono",monospace;color:var(--ink);font-size:11px}
 .two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:12px}
 @media(max-width:640px){.two{grid-template-columns:minmax(0,1fr)}}
@@ -273,7 +274,7 @@ nav.tabs button{position:relative}
 <div class="modal hidden" id="modal"><div class="sheet" id="sheet"></div></div>
 
 <div class="lock hidden" id="lock"><div class="lh" id="lkN"></div><div class="lt" id="lkT">00:00</div><div class="ld" id="lkD">0,00 km</div><div class="lh" id="lkP"></div><div class="lkinfo"><div class="wet hidden" id="lkW"></div><div class="kurs hidden" id="lkK"></div></div>
-<button class="lkbtn" id="lkBtn" aria-label="Zum Entsperren gedrückt halten"><svg class="r" viewBox="0 0 110 110"><circle cx="55" cy="55" r="50" fill="none" stroke="#2a3644" stroke-width="6"/><circle id="lkRing" cx="55" cy="55" r="50" fill="none" stroke="#ff7a1a" stroke-width="6" stroke-linecap="round" stroke-dasharray="0 400"/></svg><svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></button>
+<button class="lkbtn" id="lkBtn" aria-label="Zum Entsperren gedrückt halten"><svg class="r" viewBox="0 0 110 110"><circle cx="55" cy="55" r="50" fill="none" stroke="#2a3644" stroke-width="6"/><circle id="lkRing" cx="55" cy="55" r="50" fill="none" stroke="#f5c542" stroke-width="6" stroke-linecap="round" stroke-dasharray="0 400"/></svg><svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></button>
 <div class="lh">Zum Entsperren 2 Sekunden halten</div></div>
 <script src="leaflet/leaflet.js"></script>
 <script>
@@ -282,14 +283,14 @@ window.addEventListener('error',e=>{try{const d=document.createElement('div');d.
 <script>
 {
 const SP={
- lauf:{n:'Laufen',c:'#ff7a1a',met:9.8,gps:1,sp:0,ic:'M532.37-70v-207.57l-103.7-94.93-34.56 152.78q-3.48 13.68-14.79 21.13-11.32 7.46-24.99 4.98l-207.05-42.76q-12.19-2.24-19.79-13.08-7.6-10.83-5.12-24.03 2.24-12.95 13.58-19.55 11.33-6.6 23.53-4.6l168.37 33.52 71.56-361.82-95.21 45.08v102.09q0 14.19-9.34 23.53-9.34 9.34-23.53 9.34-14.2 0-23.54-9.34-9.33-9.34-9.33-23.53v-123.81q0-10.43 5.83-19.01 5.84-8.57 15.04-13.05l146.71-60.52q32.24-14 45.98-17.74 13.74-3.74 27.98-3.74 20.72 0 36.82 9.1 16.09 9.1 27.33 26.57l42.48 67q22.28 36.05 58.57 64.07 36.28 28.02 84.8 36.02 13.96 2.48 23.29 11.82 9.34 9.33 9.34 23.29 0 13.43-9.34 23.15-9.33 9.72-22.53 7.48-56.52-6.24-101.42-35.9-44.91-29.67-84.67-83.23l-37.56 151.78 79.09 73.33q5.71 5.48 8.57 11.81 2.86 6.34 2.86 13.3V-70q0 13.96-9.34 23.29-9.33 9.34-23.29 9.34-13.96 0-23.29-9.34-9.34-9.33-9.34-23.29Zm-45.54-708.97q-22.22-22.33-22.22-53.65 0-31.31 22.22-53.53 22.21-22.22 53.53-22.22 31.31 0 53.53 22.22 22.22 22.22 22.22 53.53 0 31.32-22.22 53.65-22.22 22.34-53.53 22.34-31.32 0-53.53-22.34Z'},
- geh:{n:'Gehen',c:'#22c55e',met:3.8,gps:1,sp:0,ic:'m420.43-372.02-72.8 309.74q-2.48 11.71-11.4 18.31-8.93 6.6-20.99 6.6-15.67 0-25.89-11.84-10.22-11.83-6.98-27.27l108.04-545.69-96.45 41.32V-480q0 13.95-9.52 23.29-9.51 9.34-23.41 9.34T237.29-457q-9.83-9.63-9.83-24v-121.04q0-10.53 5.59-19.12 5.59-8.58 15.28-12.95l175.01-72.74q14.18-5.78 30.04-7.28t31.34 1.5q17.24 3.24 30.21 11.35 12.98 8.12 21.22 20.85l42.48 66q15.76 23.76 35.14 42.4 19.38 18.64 42.38 32.4 16.52 9.76 33.43 15.52 16.9 5.76 35.42 8.76 13.3 2.73 21.97 12.19 8.66 9.46 8.66 23.41t-9.5 23.16q-9.5 9.22-23.13 6.98-58.04-6.76-104.3-34.3-46.27-27.55-84.27-78.11l-36.32 145.06 80.32 72.57q5.48 5.03 8.34 11.67 2.86 6.65 2.86 13.44V-70q0 13.71-9.51 23.17t-23.3 9.46q-13.78 0-23.11-9.46-9.34-9.46-9.34-23.17v-205.46l-103.94-96.56Zm68.31-406.87q-22.22-22.26-22.22-53.65 0-31.39 22.14-53.61t53.41-22.22q31.28 0 53.61 22.14 22.34 22.14 22.34 53.53 0 31.4-22.26 53.73-22.25 22.34-53.53 22.34-31.27 0-53.49-22.26Z'},
- rad:{n:'Radfahren',c:'#3b82f6',met:7.5,gps:1,sp:1,ic:'M193.37-74.02q-80.33 0-136.85-56.36Q0-186.74 0-267.18q0-80.45 56.48-136.97 56.47-56.52 136.8-56.52 80.57 0 137.09 56.47 56.52 56.48 56.52 136.81 0 80.56-56.48 136.97-56.47 56.4-137.04 56.4Zm90.34-103.02q36.72-36.57 36.72-90.15 0-53.57-36.68-90.3-36.69-36.73-90.26-36.73-53.58 0-90.31 36.69-36.72 36.68-36.72 90.26 0 53.57 36.68 90.18 36.69 36.61 90.26 36.61 53.58 0 90.31-36.56Zm250.72-472.92L426.3-540.83l68.42 74.18q9.19 9.43 13.91 21.81 4.72 12.38 4.72 25.17v190.6q0 14.44-9.58 23.9-9.57 9.45-23.77 9.45t-23.65-9.45q-9.46-9.46-9.46-23.9v-168.32l-133.8-118.28q-11.48-9.48-16.84-23.01-5.36-13.53-5.36-28.15 0-14.37 5.74-27.14 5.74-12.77 15.98-23.25l120.9-120.66q11.01-11.01 24.78-16.49 13.76-5.48 29.19-5.48 15.72 0 29.93 5.24 14.22 5.24 25.46 16.48l78.96 78.96q25.28 25.28 56.58 41.92 31.31 16.64 66.35 21.64 13.23 2.42 21.19 13.77 7.96 11.34 5.78 24.56-2.19 13.22-13.56 21.17-11.37 7.96-24.56 5.72-45.28-6.24-86.57-27.24-41.28-21-73.8-53.52l-38.81-38.81Zm35.22-124.94q-21.98-21.86-21.98-52.82 0-30.95 21.98-52.93t52.82-21.98q30.83 0 52.81 21.98 21.98 21.98 21.98 52.93 0 30.96-21.98 52.82t-52.81 21.86q-30.84 0-52.82-21.86ZM766.72-74.02q-80.57 0-136.97-56.36-56.4-56.36-56.4-136.8 0-80.45 56.36-136.97 56.35-56.52 136.92-56.52 80.33 0 136.85 56.47Q960-347.72 960-267.27q0 80.44-56.48 136.85-56.47 56.4-136.8 56.4Zm90.1-103.02q36.72-36.57 36.72-90.15 0-53.57-36.68-90.3-36.69-36.73-90.26-36.73-53.58 0-90.19 36.69-36.61 36.68-36.61 90.26 0 53.57 36.57 90.18 36.57 36.61 90.14 36.61 53.58 0 90.31-36.56Z'},
- wand:{n:'Wandern',c:'#14b8a6',met:6,gps:1,sp:0,ic:'M421.67-372.07 353.63-63.09q-2.24 11.96-11.84 19.56-9.59 7.6-21.79 7.6-16.43 0-26.77-12.34t-7.1-27.77l114.24-583q5-24.96 23.84-38.56 18.83-13.6 39.79-13.6 20.72 0 38.93 9.36 18.22 9.36 29.7 27.08l38.76 64q19 32 51.07 56.04 32.06 24.05 74.91 37.57v-52.61q0-9.2 6.72-16.03 6.71-6.84 15.91-6.84t15.91 6.84q6.72 6.83 6.72 16.03v511.19q0 9.2-6.72 15.92-6.71 6.72-15.91 6.72t-15.91-6.72q-6.72-6.72-6.72-15.92v-391.6q-48.85-10.76-92.77-37.69-43.93-26.92-78.93-66.73l-27.56 138.31 74.09 70.32q5.71 5.48 8.07 11.94 2.36 6.45 2.36 13.17v252.28q0 13.96-9.34 23.3-9.33 9.34-23.29 9.34-13.96 0-23.29-9.34-9.34-9.34-9.34-23.3v-212.56l-95.7-90.94ZM259-441.54l-42.89-8.53q-13.68-2.23-21.01-14.17-7.34-11.93-5.1-25.37l30-157q5.48-30.67 32.43-47.25 26.96-16.57 59.16-10.34 12.95 2.48 20.67 14.2 7.72 11.72 5.48 24.67l-38.72 196.68q-2.48 13.67-14.41 21.63-11.94 7.95-25.61 5.48Zm217.59-337.55q-22.22-22.45-22.22-53.53 0-31.08 22.22-53.41 22.21-22.34 53.41-22.34 31.2 0 53.41 22.34 22.22 22.33 22.22 53.41t-22.22 53.53Q561.2-756.63 530-756.63q-31.2 0-53.41-22.46Z'},
- ebike:{n:'E-Bike',c:'#06b6d4',met:4.5,gps:1,sp:1,ic:'M194.43-278.57q-81.71 0-138.57-57.35Q-1-393.28-1-475q0-81.24 57.48-138.34 57.48-57.09 138.95-57.09 70.29 0 124.5 45.5 54.22 45.5 65.7 115.5h47.89l-81.04-229.14h-42.05q-13.47 0-22.45-8.85Q279-756.28 279-770q0-13.72 8.86-22.58 8.86-8.85 22.57-8.85H438.2q13.47 0 22.45 9.09 8.98 9.1 8.98 23.54 0 13.23-8.5 21.73t-21.5 8.5h-21.28l25.28 68.14h216.26l-70.28-188.14H517q-13.48 0-22.46-8.85-8.97-8.86-8.97-22.58 0-13.72 8.85-22.58 8.86-8.85 22.58-8.85h67.57q24.47 0 41.45 11.23Q643-898.96 651-876.48l75.52 206.05h37.05q81.71 0 138.57 56.35Q959-557.72 959-477q0 81.72-56.86 139.84-56.86 58.12-138.57 58.12-72.24 0-126.48-47.76-54.24-47.77-66.48-119.77H385.63q-11.48 72-65.1 120-53.62 48-126.1 48Zm128.85-168v-62.86h-86.85q-13.47 0-22.45 8.85Q205-491.72 205-478q0 13.72 8.86 22.58 8.86 8.85 22.57 8.85h86.85Zm175.68-62.86h72.65q3.76-22.29 15.02-49.45 11.26-27.16 30.3-48.69H465.35l33.61 98.14Zm188.13-77.18 32.52 84.09q5 11.72 15.98 16.84 10.98 5.11 23.57 1 12.6-4.12 17.72-16.1 5.12-11.98 1.12-23.7l-28.04-82.85-62.87 20.72ZM516.96-114.76v48.85q0 9.19-8.08 14.17t-17.03.74l-169.89-86.33q-5.96-3.24-4.6-9.69 1.36-6.46 8.07-6.46h114.09v-49.85q0-8.95 7.96-14.05 7.95-5.1 17.15-.62l173.89 87.33q5.72 3.24 3.98 9.57-1.74 6.34-8.46 6.34H516.96Z'},
- inline:{n:'Inlineskaten',c:'#a855f7',met:7.5,gps:1,sp:1,ic:'M225.5-327.37q-28.1 0-48.11-20.02-20.02-20.01-20.02-48.11v-459.24q0-28.1 20.02-48.11 20.01-20.02 48.11-20.02h190.91q28.45 0 48.41 20.02 19.96 20.01 19.96 48.11v64.04H374.8q-6 0-10.5 4.5t-4.5 10.5q0 6 4.5 10.5t10.5 4.5h109.98v23.9q0 6.22.62 12.45.62 6.23 2.1 12.22H374.8q-6 0-10.5 4.5t-4.5 10.5q0 6 4.5 10.5t10.5 4.5h126.05q14.19 23.56 36.68 39.29 22.48 15.72 48.99 23.88l105.68 29.61q50.19 14.72 81.03 55.8 30.84 41.07 30.84 93.27v44.78q-5.98 24.75-23.25 46.44-17.27 21.69-44.89 21.69H225.5ZM104.59-64.65Q71.87-97.43 71.87-144.5q0-47.08 32.78-79.98 32.78-32.89 79.85-32.89 47.08 0 79.98 32.96 32.89 32.95 32.89 80.03t-32.96 79.79q-32.95 32.72-80.03 32.72t-79.79-32.78Zm670.79 32.78q-47.08 0-79.91-32.78-32.84-32.78-32.84-79.85 0-47.08 32.96-79.98 32.95-32.89 80.03-32.89t79.91 32.96q32.84 32.95 32.84 80.03t-32.95 79.79q-32.96 32.72-80.04 32.72Zm-295.44 0q-47.14 0-79.85-32.78-32.72-32.78-32.72-79.85 0-47.08 32.78-79.98 32.78-32.89 79.91-32.89 47.14 0 79.85 32.96 32.72 32.95 32.72 80.03t-32.78 79.79q-32.78 32.72-79.91 32.72Z'},
- schwimm:{n:'Schwimmen',c:'#0ea5e9',met:7,gps:0,sp:0,ic:'M480-153.87q-36.8 0-65.9 21-29.1 21-71.1 21-42 0-71.6-21-29.6-21-66.4-21-26.8 0-48.28 12.38t-44.96 21.62q-12.19 5-23.29-3.22-11.1-8.21-11.1-23.41 0-14.96 9.72-26.29 9.71-11.34 23.91-16.82 21.48-9 40.48-19.88 19-10.88 53.52-10.88 46 0 75.6 21.5 29.6 21.5 66.4 21.5 36.8 0 61.9-21.5t71.1-21.5q46 0 75.6 21.5 29.6 21.5 66.4 21.5 36.8 0 62.4-21.5t71.6-21.5q34.52 0 53.52 10.88T849-189.61q14.2 5.48 23.91 16.82 9.72 11.33 9.72 26.29 0 15.2-11.1 23.41-11.1 8.22-23.29 3.22-23.48-9.24-43.96-21.62T756-153.87q-36.8 0-64.4 21-27.6 21-69.6 21-42 0-73.6-21-31.6-21-68.4-21Zm0-190.63q-36.8 0-64.14 21-27.34 21-68.86 21-41.52 0-73.36-21-31.84-21-68.64-21-27.8 0-49.78 12.88t-45.46 21.88q-11.96 5.24-22.17-3.48-10.22-8.71-10.22-21.91 0-14.2 9.72-24.53Q96.8-370 110-375.48q21.48-8 40.98-19.26Q170.48-406 205-406q46 0 73.48 19 27.48 19 64.52 19 36.8 0 63.9-19t73.1-19q46 0 73.72 19 27.71 19 64.28 19 36.8 0 64.4-19 27.6-19 73.6-19 34.76 0 54.14 11.26 19.38 11.26 40.86 19.26 13.2 5.48 22.41 15.82 9.22 10.33 9.22 24.53 0 13.2-9.72 21.91-9.71 8.72-21.67 3.48-23.48-9-45.34-21.88-21.86-12.88-49.9-12.88-36.8 0-64.64 21-27.84 21-69.36 21-41.52 0-73.36-21-31.84-21-68.64-21ZM283.46-515.52 418.7-650.76l-52.09-51.85q-25.81-26.04-52.33-37.8-26.52-11.76-63.52-16-17.96-2.24-30.17-14.7-12.22-12.46-12.22-30.41 0-17.96 12.46-29.8 12.45-11.83 30.65-9.59 54.95 5.48 95.39 24.43 40.43 18.96 76.96 55.48l253.71 253.48q-11.71 9.95-27.89 14.55-16.17 4.6-31.65 4.6-38.24 0-66.22-21-27.98-21-71.78-21t-71.28 21q-27.48 21-65.72 21-18.48 0-34.65-7.72-16.18-7.71-24.89-19.43ZM740.04-814.4q28.22 28.33 28.22 69.29 0 41.2-28.22 69.41-28.21 28.22-69.53 28.22-41.31 0-69.53-28.22-28.22-28.21-28.22-69.41 0-40.96 28.22-69.29 28.22-28.34 69.53-28.34 41.32 0 69.53 28.34Z'},
- kraft:{n:'Fitness',c:'#ef4444',met:5,gps:0,sp:0,ic:'M269.2-643.3 150.11-524.22q-9.96 9.96-23.03 9.84-13.08-.12-23.04-10.08-8.95-8.95-9.33-22.53-.38-13.58 8.57-23.53l33.61-34.37L105-637.02q-10.2-10.2-10.2-23.99T105-685l61.37-61.37-17.89-17.65q-10.44-10.2-10.44-23.99t10.2-23.75q9.19-9.44 23.37-9.82 14.17-.38 24.37 8.82l18.65 18.13L275-855q10.2-10.2 23.99-10.2t24.23 10.2l31.89 31.89 34.61-33.85q9.95-8.95 23.15-8.95t22.91 9.71q9.96 10.2 9.96 23.28 0 13.07-9.96 23.03L316.93-691.04l374.11 374.11 118.85-118.85q9.96-9.96 23.15-9.96 13.2 0 23.16 9.96 8.95 8.95 9.33 22.65.38 13.7-8.57 23.41l-33.85 34.61L855-323.22q10.2 10.44 10.2 24.23 0 13.79-10.2 23.99l-62.37 62.37 18.13 17.65q10.2 10.2 10.2 23.99t-10.2 23.75q-10.19 10.2-23.87 10.2-13.67 0-23.87-10.44l-17.65-17.89L685-105q-10.2 10.2-23.99 10.2T637.02-105l-32.13-31.89-34.61 33.85q-9.95 8.95-23.03 8.83-13.08-.12-22.79-9.83-10.2-9.96-10.2-23.04 0-13.07 10.2-23.27L643.3-269.2 269.2-643.3Z'}
+ lauf:{n:'Laufen',c:'#ff9f43',cd:'#ff9f43',ch:'#b45000',met:9.8,gps:1,sp:0,ic:'M532.37-70v-207.57l-103.7-94.93-34.56 152.78q-3.48 13.68-14.79 21.13-11.32 7.46-24.99 4.98l-207.05-42.76q-12.19-2.24-19.79-13.08-7.6-10.83-5.12-24.03 2.24-12.95 13.58-19.55 11.33-6.6 23.53-4.6l168.37 33.52 71.56-361.82-95.21 45.08v102.09q0 14.19-9.34 23.53-9.34 9.34-23.53 9.34-14.2 0-23.54-9.34-9.33-9.34-9.33-23.53v-123.81q0-10.43 5.83-19.01 5.84-8.57 15.04-13.05l146.71-60.52q32.24-14 45.98-17.74 13.74-3.74 27.98-3.74 20.72 0 36.82 9.1 16.09 9.1 27.33 26.57l42.48 67q22.28 36.05 58.57 64.07 36.28 28.02 84.8 36.02 13.96 2.48 23.29 11.82 9.34 9.33 9.34 23.29 0 13.43-9.34 23.15-9.33 9.72-22.53 7.48-56.52-6.24-101.42-35.9-44.91-29.67-84.67-83.23l-37.56 151.78 79.09 73.33q5.71 5.48 8.57 11.81 2.86 6.34 2.86 13.3V-70q0 13.96-9.34 23.29-9.33 9.34-23.29 9.34-13.96 0-23.29-9.34-9.34-9.33-9.34-23.29Zm-45.54-708.97q-22.22-22.33-22.22-53.65 0-31.31 22.22-53.53 22.21-22.22 53.53-22.22 31.31 0 53.53 22.22 22.22 22.22 22.22 53.53 0 31.32-22.22 53.65-22.22 22.34-53.53 22.34-31.32 0-53.53-22.34Z'},
+ geh:{n:'Gehen',c:'#1fcf8f',cd:'#1fcf8f',ch:'#087f5b',met:3.8,gps:1,sp:0,ic:'m420.43-372.02-72.8 309.74q-2.48 11.71-11.4 18.31-8.93 6.6-20.99 6.6-15.67 0-25.89-11.84-10.22-11.83-6.98-27.27l108.04-545.69-96.45 41.32V-480q0 13.95-9.52 23.29-9.51 9.34-23.41 9.34T237.29-457q-9.83-9.63-9.83-24v-121.04q0-10.53 5.59-19.12 5.59-8.58 15.28-12.95l175.01-72.74q14.18-5.78 30.04-7.28t31.34 1.5q17.24 3.24 30.21 11.35 12.98 8.12 21.22 20.85l42.48 66q15.76 23.76 35.14 42.4 19.38 18.64 42.38 32.4 16.52 9.76 33.43 15.52 16.9 5.76 35.42 8.76 13.3 2.73 21.97 12.19 8.66 9.46 8.66 23.41t-9.5 23.16q-9.5 9.22-23.13 6.98-58.04-6.76-104.3-34.3-46.27-27.55-84.27-78.11l-36.32 145.06 80.32 72.57q5.48 5.03 8.34 11.67 2.86 6.65 2.86 13.44V-70q0 13.71-9.51 23.17t-23.3 9.46q-13.78 0-23.11-9.46-9.34-9.46-9.34-23.17v-205.46l-103.94-96.56Zm68.31-406.87q-22.22-22.26-22.22-53.65 0-31.39 22.14-53.61t53.41-22.22q31.28 0 53.61 22.14 22.34 22.14 22.34 53.53 0 31.4-22.26 53.73-22.25 22.34-53.53 22.34-31.27 0-53.49-22.26Z'},
+ rad:{n:'Radfahren',c:'#4c9aff',cd:'#4c9aff',ch:'#1a66c9',met:7.5,gps:1,sp:1,ic:'M193.37-74.02q-80.33 0-136.85-56.36Q0-186.74 0-267.18q0-80.45 56.48-136.97 56.47-56.52 136.8-56.52 80.57 0 137.09 56.47 56.52 56.48 56.52 136.81 0 80.56-56.48 136.97-56.47 56.4-137.04 56.4Zm90.34-103.02q36.72-36.57 36.72-90.15 0-53.57-36.68-90.3-36.69-36.73-90.26-36.73-53.58 0-90.31 36.69-36.72 36.68-36.72 90.26 0 53.57 36.68 90.18 36.69 36.61 90.26 36.61 53.58 0 90.31-36.56Zm250.72-472.92L426.3-540.83l68.42 74.18q9.19 9.43 13.91 21.81 4.72 12.38 4.72 25.17v190.6q0 14.44-9.58 23.9-9.57 9.45-23.77 9.45t-23.65-9.45q-9.46-9.46-9.46-23.9v-168.32l-133.8-118.28q-11.48-9.48-16.84-23.01-5.36-13.53-5.36-28.15 0-14.37 5.74-27.14 5.74-12.77 15.98-23.25l120.9-120.66q11.01-11.01 24.78-16.49 13.76-5.48 29.19-5.48 15.72 0 29.93 5.24 14.22 5.24 25.46 16.48l78.96 78.96q25.28 25.28 56.58 41.92 31.31 16.64 66.35 21.64 13.23 2.42 21.19 13.77 7.96 11.34 5.78 24.56-2.19 13.22-13.56 21.17-11.37 7.96-24.56 5.72-45.28-6.24-86.57-27.24-41.28-21-73.8-53.52l-38.81-38.81Zm35.22-124.94q-21.98-21.86-21.98-52.82 0-30.95 21.98-52.93t52.82-21.98q30.83 0 52.81 21.98 21.98 21.98 21.98 52.93 0 30.96-21.98 52.82t-52.81 21.86q-30.84 0-52.82-21.86ZM766.72-74.02q-80.57 0-136.97-56.36-56.4-56.36-56.4-136.8 0-80.45 56.36-136.97 56.35-56.52 136.92-56.52 80.33 0 136.85 56.47Q960-347.72 960-267.27q0 80.44-56.48 136.85-56.47 56.4-136.8 56.4Zm90.1-103.02q36.72-36.57 36.72-90.15 0-53.57-36.68-90.3-36.69-36.73-90.26-36.73-53.58 0-90.19 36.69-36.61 36.68-36.61 90.26 0 53.57 36.57 90.18 36.57 36.61 90.14 36.61 53.58 0 90.31-36.56Z'},
+ wand:{n:'Wandern',c:'#3fd0c0',cd:'#3fd0c0',ch:'#0b7a70',met:6,gps:1,sp:0,ic:'M421.67-372.07 353.63-63.09q-2.24 11.96-11.84 19.56-9.59 7.6-21.79 7.6-16.43 0-26.77-12.34t-7.1-27.77l114.24-583q5-24.96 23.84-38.56 18.83-13.6 39.79-13.6 20.72 0 38.93 9.36 18.22 9.36 29.7 27.08l38.76 64q19 32 51.07 56.04 32.06 24.05 74.91 37.57v-52.61q0-9.2 6.72-16.03 6.71-6.84 15.91-6.84t15.91 6.84q6.72 6.83 6.72 16.03v511.19q0 9.2-6.72 15.92-6.71 6.72-15.91 6.72t-15.91-6.72q-6.72-6.72-6.72-15.92v-391.6q-48.85-10.76-92.77-37.69-43.93-26.92-78.93-66.73l-27.56 138.31 74.09 70.32q5.71 5.48 8.07 11.94 2.36 6.45 2.36 13.17v252.28q0 13.96-9.34 23.3-9.33 9.34-23.29 9.34-13.96 0-23.29-9.34-9.34-9.34-9.34-23.3v-212.56l-95.7-90.94ZM259-441.54l-42.89-8.53q-13.68-2.23-21.01-14.17-7.34-11.93-5.1-25.37l30-157q5.48-30.67 32.43-47.25 26.96-16.57 59.16-10.34 12.95 2.48 20.67 14.2 7.72 11.72 5.48 24.67l-38.72 196.68q-2.48 13.67-14.41 21.63-11.94 7.95-25.61 5.48Zm217.59-337.55q-22.22-22.45-22.22-53.53 0-31.08 22.22-53.41 22.21-22.34 53.41-22.34 31.2 0 53.41 22.34 22.22 22.33 22.22 53.41t-22.22 53.53Q561.2-756.63 530-756.63q-31.2 0-53.41-22.46Z'},
+ ebike:{n:'E-Bike',c:'#5cc8f5',cd:'#5cc8f5',ch:'#0a7390',met:4.5,gps:1,sp:1,ic:'M194.43-278.57q-81.71 0-138.57-57.35Q-1-393.28-1-475q0-81.24 57.48-138.34 57.48-57.09 138.95-57.09 70.29 0 124.5 45.5 54.22 45.5 65.7 115.5h47.89l-81.04-229.14h-42.05q-13.47 0-22.45-8.85Q279-756.28 279-770q0-13.72 8.86-22.58 8.86-8.85 22.57-8.85H438.2q13.47 0 22.45 9.09 8.98 9.1 8.98 23.54 0 13.23-8.5 21.73t-21.5 8.5h-21.28l25.28 68.14h216.26l-70.28-188.14H517q-13.48 0-22.46-8.85-8.97-8.86-8.97-22.58 0-13.72 8.85-22.58 8.86-8.85 22.58-8.85h67.57q24.47 0 41.45 11.23Q643-898.96 651-876.48l75.52 206.05h37.05q81.71 0 138.57 56.35Q959-557.72 959-477q0 81.72-56.86 139.84-56.86 58.12-138.57 58.12-72.24 0-126.48-47.76-54.24-47.77-66.48-119.77H385.63q-11.48 72-65.1 120-53.62 48-126.1 48Zm128.85-168v-62.86h-86.85q-13.47 0-22.45 8.85Q205-491.72 205-478q0 13.72 8.86 22.58 8.86 8.85 22.57 8.85h86.85Zm175.68-62.86h72.65q3.76-22.29 15.02-49.45 11.26-27.16 30.3-48.69H465.35l33.61 98.14Zm188.13-77.18 32.52 84.09q5 11.72 15.98 16.84 10.98 5.11 23.57 1 12.6-4.12 17.72-16.1 5.12-11.98 1.12-23.7l-28.04-82.85-62.87 20.72ZM516.96-114.76v48.85q0 9.19-8.08 14.17t-17.03.74l-169.89-86.33q-5.96-3.24-4.6-9.69 1.36-6.46 8.07-6.46h114.09v-49.85q0-8.95 7.96-14.05 7.95-5.1 17.15-.62l173.89 87.33q5.72 3.24 3.98 9.57-1.74 6.34-8.46 6.34H516.96Z'},
+ inline:{n:'Inlineskaten',c:'#b388ff',cd:'#b388ff',ch:'#7445cc',met:7.5,gps:1,sp:1,ic:'M225.5-327.37q-28.1 0-48.11-20.02-20.02-20.01-20.02-48.11v-459.24q0-28.1 20.02-48.11 20.01-20.02 48.11-20.02h190.91q28.45 0 48.41 20.02 19.96 20.01 19.96 48.11v64.04H374.8q-6 0-10.5 4.5t-4.5 10.5q0 6 4.5 10.5t10.5 4.5h109.98v23.9q0 6.22.62 12.45.62 6.23 2.1 12.22H374.8q-6 0-10.5 4.5t-4.5 10.5q0 6 4.5 10.5t10.5 4.5h126.05q14.19 23.56 36.68 39.29 22.48 15.72 48.99 23.88l105.68 29.61q50.19 14.72 81.03 55.8 30.84 41.07 30.84 93.27v44.78q-5.98 24.75-23.25 46.44-17.27 21.69-44.89 21.69H225.5ZM104.59-64.65Q71.87-97.43 71.87-144.5q0-47.08 32.78-79.98 32.78-32.89 79.85-32.89 47.08 0 79.98 32.96 32.89 32.95 32.89 80.03t-32.96 79.79q-32.95 32.72-80.03 32.72t-79.79-32.78Zm670.79 32.78q-47.08 0-79.91-32.78-32.84-32.78-32.84-79.85 0-47.08 32.96-79.98 32.95-32.89 80.03-32.89t79.91 32.96q32.84 32.95 32.84 80.03t-32.95 79.79q-32.96 32.72-80.04 32.72Zm-295.44 0q-47.14 0-79.85-32.78-32.72-32.78-32.72-79.85 0-47.08 32.78-79.98 32.78-32.89 79.91-32.89 47.14 0 79.85 32.96 32.72 32.95 32.72 80.03t-32.78 79.79q-32.78 32.72-79.91 32.72Z'},
+ schwimm:{n:'Schwimmen',c:'#6fb1ff',cd:'#6fb1ff',ch:'#2463b8',met:7,gps:0,sp:0,ic:'M480-153.87q-36.8 0-65.9 21-29.1 21-71.1 21-42 0-71.6-21-29.6-21-66.4-21-26.8 0-48.28 12.38t-44.96 21.62q-12.19 5-23.29-3.22-11.1-8.21-11.1-23.41 0-14.96 9.72-26.29 9.71-11.34 23.91-16.82 21.48-9 40.48-19.88 19-10.88 53.52-10.88 46 0 75.6 21.5 29.6 21.5 66.4 21.5 36.8 0 61.9-21.5t71.1-21.5q46 0 75.6 21.5 29.6 21.5 66.4 21.5 36.8 0 62.4-21.5t71.6-21.5q34.52 0 53.52 10.88T849-189.61q14.2 5.48 23.91 16.82 9.72 11.33 9.72 26.29 0 15.2-11.1 23.41-11.1 8.22-23.29 3.22-23.48-9.24-43.96-21.62T756-153.87q-36.8 0-64.4 21-27.6 21-69.6 21-42 0-73.6-21-31.6-21-68.4-21Zm0-190.63q-36.8 0-64.14 21-27.34 21-68.86 21-41.52 0-73.36-21-31.84-21-68.64-21-27.8 0-49.78 12.88t-45.46 21.88q-11.96 5.24-22.17-3.48-10.22-8.71-10.22-21.91 0-14.2 9.72-24.53Q96.8-370 110-375.48q21.48-8 40.98-19.26Q170.48-406 205-406q46 0 73.48 19 27.48 19 64.52 19 36.8 0 63.9-19t73.1-19q46 0 73.72 19 27.71 19 64.28 19 36.8 0 64.4-19 27.6-19 73.6-19 34.76 0 54.14 11.26 19.38 11.26 40.86 19.26 13.2 5.48 22.41 15.82 9.22 10.33 9.22 24.53 0 13.2-9.72 21.91-9.71 8.72-21.67 3.48-23.48-9-45.34-21.88-21.86-12.88-49.9-12.88-36.8 0-64.64 21-27.84 21-69.36 21-41.52 0-73.36-21-31.84-21-68.64-21ZM283.46-515.52 418.7-650.76l-52.09-51.85q-25.81-26.04-52.33-37.8-26.52-11.76-63.52-16-17.96-2.24-30.17-14.7-12.22-12.46-12.22-30.41 0-17.96 12.46-29.8 12.45-11.83 30.65-9.59 54.95 5.48 95.39 24.43 40.43 18.96 76.96 55.48l253.71 253.48q-11.71 9.95-27.89 14.55-16.17 4.6-31.65 4.6-38.24 0-66.22-21-27.98-21-71.78-21t-71.28 21q-27.48 21-65.72 21-18.48 0-34.65-7.72-16.18-7.71-24.89-19.43ZM740.04-814.4q28.22 28.33 28.22 69.29 0 41.2-28.22 69.41-28.21 28.22-69.53 28.22-41.31 0-69.53-28.22-28.22-28.21-28.22-69.41 0-40.96 28.22-69.29 28.22-28.34 69.53-28.34 41.32 0 69.53 28.34Z'},
+ kraft:{n:'Fitness',c:'#f0605d',cd:'#f0605d',ch:'#c62f2c',met:5,gps:0,sp:0,ic:'M269.2-643.3 150.11-524.22q-9.96 9.96-23.03 9.84-13.08-.12-23.04-10.08-8.95-8.95-9.33-22.53-.38-13.58 8.57-23.53l33.61-34.37L105-637.02q-10.2-10.2-10.2-23.99T105-685l61.37-61.37-17.89-17.65q-10.44-10.2-10.44-23.99t10.2-23.75q9.19-9.44 23.37-9.82 14.17-.38 24.37 8.82l18.65 18.13L275-855q10.2-10.2 23.99-10.2t24.23 10.2l31.89 31.89 34.61-33.85q9.95-8.95 23.15-8.95t22.91 9.71q9.96 10.2 9.96 23.28 0 13.07-9.96 23.03L316.93-691.04l374.11 374.11 118.85-118.85q9.96-9.96 23.15-9.96 13.2 0 23.16 9.96 8.95 8.95 9.33 22.65.38 13.7-8.57 23.41l-33.85 34.61L855-323.22q10.2 10.44 10.2 24.23 0 13.79-10.2 23.99l-62.37 62.37 18.13 17.65q10.2 10.2 10.2 23.99t-10.2 23.75q-10.19 10.2-23.87 10.2-13.67 0-23.87-10.44l-17.65-17.89L685-105q-10.2 10.2-23.99 10.2T637.02-105l-32.13-31.89-34.61 33.85q-9.95 8.95-23.03 8.83-13.08-.12-22.79-9.83-10.2-9.96-10.2-23.04 0-13.07 10.2-23.27L643.3-269.2 269.2-643.3Z'}
 };
 /* Sport-Symbole: Material Symbols von Google (Apache-Lizenz 2.0) */
 const svgI=(k,s=24)=>`<svg width="${s}" height="${s}" viewBox="0 -960 960 960" fill="currentColor" aria-hidden="true"><path d="${SP[k].ic}"/></svg>`;
@@ -332,12 +333,12 @@ try{
 }catch(e){}
 
 /* Farbschema */
-const setSkin=v=>{document.documentElement.dataset.skin=v;$('skin').value=v;D.set.skin=v;leiste();try{refreshTiles()}catch(e){}};
+const setSkin=v=>{document.documentElement.dataset.skin=v;$('skin').value=v;D.set.skin=v;leiste();try{refreshTiles();if(view==='start')renderStart();else if(view==='live')renderLive();else show(view)}catch(e){}};
 /* Statusleiste des Handys passend zum Farbschema */
-function leiste(){const bg=getComputedStyle(document.documentElement).getPropertyValue('--bg').trim(),hell=isLight();document.querySelector('meta[name=theme-color]').content=bg;
+function leiste(){for(const k in SP)SP[k].c=isLight()?SP[k].ch:SP[k].cd;const bg=getComputedStyle(document.documentElement).getPropertyValue('--bg').trim(),hell=isLight();document.querySelector('meta[name=theme-color]').content=bg;
  if(NATIVE){const h=bg.length===4?'#'+[...bg.slice(1)].map(c=>c+c).join(''):bg;BGEO.leiste({farbe:h,hell}).catch(()=>{})}}
 function isLight(){return getComputedStyle(document.documentElement).colorScheme==='light'}
-try{matchMedia('(prefers-color-scheme:light)').addEventListener('change',()=>{leiste();refreshTiles()})}catch(e){}
+try{matchMedia('(prefers-color-scheme:light)').addEventListener('change',()=>{leiste();refreshTiles();show(view)})}catch(e){}
 $('skin').onchange=e=>{setSkin(e.target.value);save()};
 setSkin(D.set.skin);
 
@@ -379,17 +380,16 @@ function show(v){if(v!=='live'&&P){stopPre();P=null}view=v;setTimeout(drawRunBar
 document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>show(b.dataset.v));
 
 function renderStart(){
- $('sportGrid').innerHTML=Object.entries(SP).map(([k,s])=>`<button class="tile" data-s="${k}" style="--c:${s.c}"><span class="ic">${svgI(k)}</span><span><b>${s.n}</b><small>${s.gps?'mit GPS-Strecke':'Zeit & Kalorien'}</small></span></button>`).join('');
+ $('sportGrid').innerHTML=Object.entries(SP).map(([k,s])=>`<button class="tile" data-s="${k}" style="--c:${s.c}"><span class="ic">${svgI(k)}</span>${s.n}</button>`).join('');
  document.querySelectorAll('#sportGrid .tile').forEach(t=>t.onclick=()=>prepare(t.dataset.s));
  const ws=weekStart(),w=D.acts.filter(a=>a.date>=ws);
  const dist=w.reduce((a,b)=>a+b.dist,0),dur=w.reduce((a,b)=>a+b.dur,0),kc=w.reduce((a,b)=>a+(b.kcal||0),0);
- const g=D.set.goal*1000,pr=Math.min(1,dist/g),r=50,C=2*Math.PI*r;
- $('goalRing').innerHTML=`<circle cx="60" cy="60" r="${r}" fill="none" stroke="var(--bg2)" stroke-width="12"/><circle cx="60" cy="60" r="${r}" fill="none" stroke="var(--acc)" stroke-width="12" stroke-linecap="round" stroke-dasharray="${C*pr} ${C}" transform="rotate(-90 60 60)"/><text x="60" y="66" text-anchor="middle" font-family="JetBrains Mono" font-weight="800" font-size="20" fill="currentColor">${Math.round(pr*100)}%</text>`;
- $('goalTxt').textContent=km(dist)+' km';
- $('goalSub').textContent=pr>=1?'Ziel geschafft – stark!':`noch ${km(Math.max(0,g-dist))} km bis ${D.set.goal} km`;
- $('weekKpis').innerHTML=`<div class="kpi"><span class="lbl">Trainings</span><b>${w.length}</b></div><div class="kpi"><span class="lbl">Zeit</span><b>${fmtT(dur)}</b></div><div class="kpi"><span class="lbl">kcal</span><b>${kc.toLocaleString('de-DE')}</b></div>`;
+ const g=D.set.goal*1000,tage=[0,1,2,3,4,5,6].map(i=>{const d=new Date(ws);d.setDate(d.getDate()+i);const k=dayKey(d),l=w.filter(a=>dayKey(a.date)===k);return {n:d.toLocaleDateString('de-DE',{weekday:'short'}),m:l.reduce((s,a)=>s+a.dist,0),z:l.length,h:k===dayKey(Date.now())}}),mx=Math.max(1,...tage.map(t=>t.m));
+ $('weekBox').innerHTML=`<div class="lbl">Diese Woche${dist>=g?' · <b style="color:var(--ok)">Ziel geschafft!</b>':''}</div><div class="top"><b>${km(dist)}</b><span>von ${D.set.goal} km</span></div>
+ <div class="wd">${tage.map(t=>`<div class="${t.z?'an':''}${t.h?' heute':''}"><i style="height:${t.z?Math.max(8,Math.round(t.m/mx*44)):4}px"></i>${t.n}</div>`).join('')}</div>
+ <div class="sum"><span>${w.length} Training${w.length===1?'':'s'}</span><span>${fmtT(dur)} ${dur>=3600?'Std.':'Min.'}</span><span>${kc.toLocaleString('de-DE')} kcal</span></div>`;
  const wl=[...w].sort((a,b)=>a.date-b.date);
- $('weekList').innerHTML=wl.length?`<h3 style="font-size:20px;margin:6px 0 10px">Deine Trainingswoche</h3>`+wl.map((a,i)=>{const s=SP[a.sport];return `<button class="act" data-id="${esc(a.id)}"><span class="mini" style="color:${s.c}">${a.pts&&a.pts.length>1?routeSvg(thin(a.pts,80),s.c,72,72,8):svgI(a.sport,32)}</span><span><b>Training ${i+1} · ${s.n}</b><br><span class="lbl">${new Date(a.date).toLocaleDateString('de-DE',{weekday:'long',day:'2-digit',month:'2-digit'})} · ${fmtT(a.dur)}${a.imported?' · importiert':''}</span></span><span class="r">${a.dist?km(a.dist)+' km':(a.kcal||0)+' kcal'}</span></button>`}).join(''):'';
+ $('weekList').innerHTML=wl.length?`<h3 style="font-size:16px;letter-spacing:.03em;text-transform:uppercase;margin:18px 0 10px">Deine Trainingswoche</h3>`+wl.map((a,i)=>{const s=SP[a.sport];return `<button class="act" data-id="${esc(a.id)}"><span class="mini" style="color:${s.c}">${a.pts&&a.pts.length>1?routeSvg(thin(a.pts,80),s.c,72,72,8):svgI(a.sport,32)}</span><span><b>Training ${i+1} · ${s.n}</b><br><span class="lbl">${new Date(a.date).toLocaleDateString('de-DE',{weekday:'long',day:'2-digit',month:'2-digit'})} · ${fmtT(a.dur)}${a.imported?' · importiert':''}</span></span><span class="r">${a.dist?km(a.dist)+' km':(a.kcal||0)+' kcal'}</span></button>`}).join(''):'';
  document.querySelectorAll('#weekList .act').forEach(b=>b.onclick=()=>openDetail(b.dataset.id));
  const neu=D.acts.length-(D.set.bkN||0),alt=Date.now()-(D.set.bk||0)>14*864e5;
  $('bkHint').innerHTML=D.acts.length>=3&&(neu>=10||(alt&&neu>0))?`<div class="hint"><b>Sicherung machen</b><br>${D.set.bk?'Seit deiner letzten Sicherung sind neue Trainings dazugekommen.':'Du hast noch keine Sicherung.'} Ohne Sicherung sind beim Löschen der App alle Trainings weg.<button class="pri" id="bkGo">Jetzt sichern</button></div>`:'';
@@ -557,20 +557,22 @@ const spoken=s=>{s=Math.round(s);const h=Math.floor(s/3600),m=Math.floor(s%3600/
 let nTick=0;
 function liveTick(){if(!L)return;checkAnnounce();saveLive();if(!document.hidden){if(view==='live')drawLive();drawRunBar()}
  if(++nTick%5===0){pushNotif();drainNative()}
+ if(nTick%20===3&&view==='live'&&!document.hidden)wetLaden();
  if(SP[L.sport].gps&&watch===null&&Date.now()>gpsRetry)startGps();
  if(!NATIVE&&L.run&&watch!==null&&lastFix&&Date.now()-lastFix>60000){lastFix=Date.now();stopGps();startGps()}}
 function renderGps(){const g=$('gpsTag');if(!L)return;const m={wait:['GPS sucht …','warn'],ok:['GPS gut','ok'],weak:['GPS schwach','warn'],off:['ohne GPS',''],aus:['Standort aus','warn'],kein:['kein GPS','warn']}[L.gps]||['',''];g.textContent=m[0];g.className='gps '+m[1]}
 function renderLive(){
  $('prepBox').classList.toggle('hidden',!!L||!P);$('liveEmpty').classList.toggle('hidden',!!L||!!P);$('liveBox').classList.toggle('hidden',!L);if(!L)return;
  const s=SP[L.sport];$('liveIc').innerHTML=svgI(L.sport,28);$('liveIc').style.background=s.c;$('liveName').textContent=s.n;
- $('lPaceL').textContent=s.sp?'Ø km/h':'Ø min/km';
+ $('lPaceL').textContent=s.sp?'km/h':'min/km';
+ wetZeile();if(s.gps)wetLaden();
  $('liveMap').classList.toggle('hidden',!s.gps);if(s.gps&&useMap)setTimeout(initLiveMap,0);drawLive(true);
 }
 function drawLive(full){
  if(!L)return;const t=el(),s=SP[L.sport];
- $('liveClock').textContent=fmtT(t);$('lDist').textContent=km(L.dist)+' km';
+ $('liveClock').textContent=fmtT(t);$('lDist').textContent=km(L.dist);
  $('lPace').textContent=s.gps?tempo(L.sport,L.dist,t).replace(/ (\/km|km\/h)$/,''):'–';$('lKcal').textContent=kcal(L.sport,t,L.dist);
- $('liveState').textContent=!L.run?'pausiert':L.ap&&steht()?'Auto-Pause – du stehst':'läuft';$('btnPause').textContent=L.run?'Pause':'Weiter';
+ $('liveState').textContent=!L.run?'pausiert':L.ap&&steht()?'Auto-Pause – du stehst':'läuft seit '+uz(L.start)+' Uhr';const pz=L.run?'1':'0';if($('btnPause').dataset.z!==pz){$('btnPause').dataset.z=pz;$('btnPause').innerHTML=L.run?`<svg width="28" height="28" viewBox="0 -960 960 960" fill="currentColor" aria-hidden="true"><path d="M620.42-189q-28.17 0-48.23-20.08-20.06-20.09-20.06-48.29v-445.26q0-28.2 20.06-48.29Q592.25-771 620.43-771h55q28.17 0 48.18 20.08 20.02 20.09 20.02 48.29v445.26q0 28.2-20.02 48.29Q703.59-189 675.42-189h-55Zm-335.76 0q-28.18 0-48.23-20.08-20.06-20.09-20.06-48.29v-445.26q0-28.2 20.06-48.29Q256.49-771 284.66-771h55q28.18 0 48.19 20.08 20.02 20.09 20.02 48.29v445.26q0 28.2-20.02 48.29Q367.83-189 339.66-189h-55Z"/></svg>Pause`:`<svg width="28" height="28" viewBox="0 -960 960 960" fill="currentColor" aria-hidden="true"><path d="M314.02-254.65v-456.7q0-15.91 10.21-25.11 10.22-9.19 23.75-9.19 4.53 0 9.16 1.12 4.62 1.12 9.31 3.58l359.29 229.6q7.84 5.48 11.87 12.44 4.04 6.95 4.04 15.91t-4.04 15.91q-4.03 6.96-11.87 12.44l-359.29 229.6q-4.69 2.46-9.32 3.46t-9.16 1q-13.56 0-23.75-9.02-10.2-9.02-10.2-25.04Z"/></svg>Weiter`}
  renderGps();
  if(s.gps){if(useMap)updLiveMap();else $('liveMap').innerHTML=routeSvg(L.pts,s.c)}
  if(!$('lock').classList.contains('hidden'))drawLock();
@@ -695,7 +697,11 @@ function wetRegen(w){const c=w.current,m=w.minutely_15||{time:[],precipitation:[
  if(!q.length)return null;const h=Math.max(1,Math.round((q[q.length-1].bis-n)/36e5));
  if(q[0].n){const e=q.find(x=>!x.n);if(!(c.precipitation>0))return [`<b>${art==='Schnee'?'Schnee':'Regen'} jederzeit möglich</b>${e?` bis ${uz(e.von)}`:''}`,1];return [e?`<b>${art}</b> bis etwa ${uz(e.von)}`:`<b>${art}</b>, hält länger an`,1]}
  const s=q.find(x=>x.n);return s?[`<b>${art==='Schnee'?'Schnee':'Regen'} ab etwa ${uz(s.von)}</b> (${inZeit(s.von-n)})`,1]:[`Trocken in den nächsten ${h} Stunden`,0]}
-function wetZeigen(fertig){const e=$('lkW');if(!D.set.wetter){e.classList.add('hidden');return}e.classList.remove('hidden');
+/* Kurze Wetterzeile im laufenden Training */
+function wetZeile(){const e=$('liveWet');if(!e)return;const w=wet&&wet.w,z=D.set.wetter&&w&&L&&SP[L.sport].gps&&Date.now()-wet.t<27e5;e.classList.toggle('hidden',!z);if(!z)return;
+ const c=w.current,b=richtung(),wi=Math.round(c.wind_speed_10m);let rel='Wind';if(b!=null&&wi>=8){const d=Math.abs(((c.wind_direction_10m-b+540)%360+360)%360-180);rel=d<50?'Gegenwind':d>130?'Rückenwind':'Seitenwind'}const T=Math.round(c.temperature_2m);
+ e.innerHTML=`<svg width="22" height="22" viewBox="0 -960 960 960" fill="currentColor" aria-hidden="true"><path d="M456.93-142.06q-38.71 0-70.43-21.77-31.72-21.76-42.91-58.76-5.63-14.67 4.94-27.54Q359.11-263 376.46-263q11.24 0 19.47 7.26 8.24 7.26 13.48 17.78 6.24 13.53 19.5 20.53 13.26 7 28.02 7 22.29 0 37.43-15.15 15.14-15.14 15.14-37.54t-15.14-37.42q-15.14-15.02-37.43-15.02h-345.5q-14.67 0-24.36-9.7-9.7-9.7-9.7-24.49t9.7-24.49q9.69-9.69 24.36-9.69h345.5q50.64 0 85.67 35.03t35.03 85.9q0 50.87-35.03 85.9-35.03 35.04-85.67 35.04Zm-345.5-430.01q-14.67 0-24.36-9.69-9.7-9.7-9.7-24.49t9.7-24.49q9.69-9.7 24.36-9.7h507.5q31.29 0 52.93-21.52t21.64-52.92q0-31.4-21.64-53.16-21.64-21.76-52.93-21.76-22.04 0-40.44 11.52t-25.16 31.56q-4.96 11.48-14.42 19.6-9.45 8.12-21.41 8.12-16.87 0-26.33-12.37-9.45-12.37-4.06-27.76 12.67-44.76 48.89-71.78 36.22-27.03 82.93-27.03 59.64 0 101.17 41.54 41.53 41.53 41.53 101.4 0 59.87-41.53 101.4-41.53 41.53-101.17 41.53h-507.5Zm671.2 331.77q-14.91 4.15-26.8-5.31-11.9-9.46-11.9-25.85 0-12.19 8.24-21.65 8.24-9.46 19.72-14.65 20.81-6.76 31.71-25.16 10.9-18.41 10.9-40.45 0-29.52-20.52-50.04t-50.05-20.52h-632.5q-14.67 0-24.36-9.7-9.7-9.7-9.7-24.37 0-14.67 9.7-24.37 9.69-9.7 24.36-9.7h632.5q57.87 0 98.29 40.42 40.41 40.41 40.41 98.28 0 47.72-27.26 84.91-27.26 37.2-72.74 48.16Z"/></svg><span>${rel} ${wi} km/h, Böen ${Math.round(c.wind_gusts_10m)}</span><b>${T<0?'−':''}${Math.abs(T)}°</b>`}
+function wetZeigen(fertig){wetZeile();const e=$('lkW');if(!D.set.wetter){e.classList.add('hidden');return}e.classList.remove('hidden');
  if(!wet){e.innerHTML=`<div class="q" style="margin:0">${fertig?'Wetter gerade nicht erreichbar':wOrt()?'Wetter wird geladen …':'Wetter: warte auf GPS …'}</div>`;return}
  const {w}=wet,c=w.current,n=Date.now(),[txt,ic]=WC(c.weather_code),r=Math.round,te=x=>(r(x)<0?'−':'')+Math.abs(r(x))+'°',wa=[];
  /* amtliche Warnungen zuerst, höchste Stufe oben */
@@ -934,7 +940,7 @@ function renderList(){
 }
 function openDetail(id){
  const a=D.acts.find(x=>x.id===id);if(!a)return;const s=SP[a.sport];
- openSheet(`<h3 style="display:flex;gap:10px;align-items:center"><span style="width:40px;height:40px;border-radius:12px;background:${s.c};display:grid;place-items:center;color:#fff">${svgI(a.sport)}</span>${s.n}</h3>
+ openSheet(`<h3 style="display:flex;gap:10px;align-items:center"><span style="width:40px;height:40px;border-radius:12px;background:${s.c};display:grid;place-items:center;color:var(--onc)">${svgI(a.sport)}</span>${s.n}</h3>
  <p class="lbl">${new Date(a.date).toLocaleString('de-DE',{weekday:'long',day:'2-digit',month:'long',hour:'2-digit',minute:'2-digit'})} Uhr${a.sim?' · Probe-Modus':''}${a.manual?' · nachgetragen':''}${a.imported?' · importiert aus '+esc(a.src||'Datei'):''}</p>
  <div class="kpis" style="margin:10px 0"><div class="kpi"><span class="lbl">Zeit</span><b>${fmtT(a.dur)}</b></div><div class="kpi"><span class="lbl">Strecke</span><b>${km(a.dist)} km</b></div><div class="kpi"><span class="lbl">kcal</span><b>${a.kcal||0}</b></div></div>
  ${a.dist?detailKpis(a):''}
