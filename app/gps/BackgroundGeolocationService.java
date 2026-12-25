@@ -106,6 +106,33 @@ public class BackgroundGeolocationService extends Service {
         }
     }
 
+    // ----- Puls: Werte sammeln, bis die Oberfläche sie abholt
+    interface PulsHoerer { void neu(int bpm, String stand); }
+    static PulsHoerer pulsHoerer = null;
+    private static final ArrayList<long[]> PULS = new ArrayList<>();
+    static ArrayList<long[]> pulsAbholen() {
+        synchronized (PULS) { ArrayList<long[]> a = new ArrayList<>(PULS); PULS.clear(); return a; }
+    }
+    private PulsMesser pulsMesser = null;
+    private PulsMesser puls() {
+        if (pulsMesser == null) pulsMesser = new PulsMesser(getApplicationContext(), new PulsMesser.Hoerer() {
+            @Override public void wert(int b) {
+                long t = System.currentTimeMillis();
+                if (kern != null) {
+                    kern.puls = b; kern.pulsT = t;
+                    synchronized (PULS) {
+                        if (PULS.isEmpty() || t - PULS.get(PULS.size() - 1)[0] >= 2000) PULS.add(new long[]{t, b});
+                        if (PULS.size() > 30000) PULS.remove(0);
+                    }
+                }
+                if (pulsHoerer != null) pulsHoerer.neu(b, "verbunden");
+            }
+            @Override public void stand(String s) { if (pulsHoerer != null) pulsHoerer.neu(0, s); }
+        });
+        return pulsMesser;
+    }
+    private void pulsWeg() { if (pulsMesser != null) { pulsMesser.sucheStopp(); pulsMesser.trennen(); } }
+
     // ----- Laufendes Training
     private TrainingsKern kern = null;
     private String farbe = null, stimmeName = "";
@@ -238,13 +265,13 @@ public class BackgroundGeolocationService extends Service {
     @Override
     public boolean onUnbind(Intent intent) {
         // Läuft ein Training, zeichnen wir weiter auf – auch ohne Fenster.
-        if (kern == null) { alleWeg(); schlafen(); stopSelf(); }
+        if (kern == null) { alleWeg(); pulsWeg(); schlafen(); stopSelf(); }
         return false;
     }
 
     @Override
     public void onDestroy() {
-        alleWeg(); uhr.removeCallbacksAndMessages(null); schlafen(); fokusWeg();
+        alleWeg(); pulsWeg(); uhr.removeCallbacksAndMessages(null); schlafen(); fokusWeg();
         if (tts != null) { try { tts.shutdown(); } catch (Exception ignore) {} tts = null; }
         super.onDestroy();
     }
@@ -327,6 +354,7 @@ public class BackgroundGeolocationService extends Service {
 
         boolean aktiv() { return kern != null; }
         TrainingsKern kern() { return kern; }
+        PulsMesser pulsMesser() { return puls(); }
 
         void training(TrainingsKern k, String farbeNeu, String stimmeNeu, float tempo) {
             // Punkte nachrechnen, die die Oberfläche noch nicht abgeholt hat
@@ -334,6 +362,8 @@ public class BackgroundGeolocationService extends Service {
                 for (Location l : BUFFER) k.punkt(l.getTime(), l.getLatitude(), l.getLongitude(), l.hasAccuracy() ? l.getAccuracy() : 10);
             }
             boolean neu = kern == null;
+            if (neu) pulsAbholen();
+            if (pulsMesser != null) { k.puls = pulsMesser.bpm; k.pulsT = pulsMesser.zeit; }
             kern = k; farbe = farbeNeu; stimmeName = stimmeNeu == null ? "" : stimmeNeu; sprechTempo = tempo;
             if (neu) {
                 // Gestarteter Dienst: bleibt bestehen, wenn das Fenster geschlossen wird
@@ -347,6 +377,7 @@ public class BackgroundGeolocationService extends Service {
 
         void trainingEnde() {
             kern = null;
+            pulsAbholen();
             uhr.removeCallbacks(takt);
             vordergrund();
             try { ((NotificationManager) getSystemService(NOTIFICATION_SERVICE)).cancel(NOTIFICATION_ID); } catch (Exception ignore) {}

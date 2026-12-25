@@ -172,7 +172,11 @@ nav.tabs button{position:relative}
 .ctrl3{grid-template-columns:repeat(3,minmax(0,1fr))!important;position:sticky;bottom:calc(65px + env(safe-area-inset-bottom));z-index:5;background:var(--bg);padding:8px 0;margin-top:6px!important}
 .ctrl3 button{padding:0 4px;font-size:14px!important;min-height:68px!important;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
 #btnPause{background:var(--fill);color:var(--onfill);border-color:transparent}#btnLock{border-color:var(--line2)}
-.lw:not(.hidden)+.map{height:clamp(130px,calc(100dvh - 555px),420px);margin-top:10px}.lw{display:flex;align-items:center;gap:10px;margin-top:10px;padding:11px 14px;border-radius:14px;background:var(--card);border:1px solid var(--line);font-size:14px;color:var(--soft)}.lw svg{flex:none;color:#4c9aff}.lw span{flex:1}.lw b{color:var(--ink);font-family:"JetBrains Mono",monospace}
+.lw:not(.hidden)+.map{height:clamp(130px,calc(100dvh - 555px),420px);margin-top:10px}.lg.hr{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.lg.hr .kpi{padding:10px 8px}.lg.hr .kpi b{font-size:clamp(14px,4.9vw,28px)}#lHr{color:var(--bad)}
+#lkH{color:#ff6b6b;display:inline-flex;align-items:center;gap:.25em}#lkH svg{width:.85em;height:.85em}.ldz{display:flex;gap:1em;justify-content:center;align-items:center;flex-wrap:wrap}
+.pz{display:flex;align-items:center;justify-content:center;gap:7px;margin:10px auto 0;font-size:14px;font-weight:600}.pz svg{width:18px;height:18px;color:var(--bad)}
+.fund{display:block;width:100%;text-align:left;margin-bottom:8px}.fund small{display:block;color:var(--mute);font-weight:400}
+.lw{display:flex;align-items:center;gap:10px;margin-top:10px;padding:11px 14px;border-radius:14px;background:var(--card);border:1px solid var(--line);font-size:14px;color:var(--soft)}.lw svg{flex:none;color:#4c9aff}.lw span{flex:1}.lw b{color:var(--ink);font-family:"JetBrains Mono",monospace}
 .hint{background:var(--card);border:1px solid var(--line);border-color:var(--acc);border-radius:14px;padding:12px 14px;margin:0 0 12px;font-size:14px;text-align:left}.hint button{margin-top:8px;width:100%}
 .map>svg{width:100%;height:100%}
 .ctrl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:14px}
@@ -202,6 +206,7 @@ nav.tabs button{position:relative}
     <span class="gps" id="pGps" style="margin:0"></span>
     <button class="go" id="btnGo">START</button>
     <div class="cd hidden" id="pCd">3</div>
+    <div id="pPuls"></div>
     <div id="pAkku"></div>
     <button id="btnPrepX">Andere Sportart</button>
   </div>
@@ -209,9 +214,10 @@ nav.tabs button{position:relative}
     <div class="livehead"><div class="ic" id="liveIc"></div><div><b class="mono" id="liveName" style="font-size:20px"></b><div class="lbl" id="liveState">läuft</div></div><span class="gps" id="gpsTag">GPS …</span></div>
     <div class="clock" id="liveClock">00:00</div>
     <div class="lg">
-      <div class="kpi"><span class="lbl">Kilometer</span><b id="lDist">0,00</b></div>
+      <div class="kpi"><span class="lbl">km</span><b id="lDist">0,00</b></div>
       <div class="kpi"><span class="lbl" id="lPaceL">Tempo</span><b id="lPace">–</b></div>
       <div class="kpi"><span class="lbl">kcal</span><b id="lKcal">0</b></div>
+      <div class="kpi hidden" id="lHrB"><span class="lbl">Puls</span><b id="lHr">–</b></div>
     </div>
     <div class="lw hidden" id="liveWet"></div>
     <div class="map" id="liveMap"></div>
@@ -275,7 +281,7 @@ nav.tabs button{position:relative}
 </style>
 <div class="modal hidden" id="modal"><div class="sheet" id="sheet"></div></div>
 
-<div class="lock hidden" id="lock"><div class="lh" id="lkN"></div><div class="lt" id="lkT">00:00</div><div class="ld" id="lkD">0,00 km</div><div class="lh" id="lkP"></div><div class="lkinfo"><div class="wet hidden" id="lkW"></div><div class="kurs hidden" id="lkK"></div></div>
+<div class="lock hidden" id="lock"><div class="lh" id="lkN"></div><div class="lt" id="lkT">00:00</div><div class="ldz"><div class="ld" id="lkD">0,00 km</div><div class="ld hidden" id="lkH"></div></div><div class="lh" id="lkP"></div><div class="lkinfo"><div class="wet hidden" id="lkW"></div><div class="kurs hidden" id="lkK"></div></div>
 <button class="lkbtn" id="lkBtn" aria-label="Zum Entsperren gedrückt halten"><svg class="r" viewBox="0 0 110 110"><circle cx="55" cy="55" r="50" fill="none" stroke="#2a3644" stroke-width="6"/><circle id="lkRing" cx="55" cy="55" r="50" fill="none" stroke="#f5c542" stroke-width="6" stroke-linecap="round" stroke-dasharray="0 400"/></svg><svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></button>
 <div class="lh">Zum Entsperren 2 Sekunden halten</div></div>
 <script src="leaflet/leaflet.js"></script>
@@ -441,7 +447,39 @@ document.addEventListener('visibilitychange',()=>{
 window.addEventListener('pagehide',()=>{if(L)saveLive(true)});
 function toast(t,lang){let e=document.getElementById('toast');if(!e){e=document.createElement('div');e.id='toast';e.className='toast';e.onclick=()=>e.remove();document.body.appendChild(e)}e.textContent=t;clearTimeout(e._t);e._t=setTimeout(()=>e.remove(),lang?60000:12000)}
 /* Sprachansage */
-const VO_DEF={dist:1000,time:0,pace:true,time2:true,split:true,kcal:false,voice:'',rate:1};
+const VO_DEF={dist:1000,time:0,pace:true,time2:true,split:true,kcal:false,puls:true,voice:'',rate:1};
+/* ===== Puls über Bluetooth (nur Android-App): Brustgurt, Pulsband oder Uhr, die den Puls sendet ===== */
+const HERZ='<svg viewBox="0 -960 960 960" fill="currentColor" aria-hidden="true"><path d="M480-120 422-172Q321-263 255-329T150-447.500Q111-500 95.500-544T80-634q0-94 63-157t157-63q52 0 99 22t81 62q34-40 81-62t99-22q94 0 157 63t63 157q0 46-15.500 90T810-447.500Q771-395 705-329T538-172l-58 52Z"/></svg>';
+const PU={b:0,t:0,stand:'',sv:0,st:0};
+const pulsFrisch=()=>PU.b>0&&Date.now()-PU.t<15000;
+/* Anzeige live oder nur alle x Sekunden neu */
+function pulsText(){if(!pulsFrisch()){PU.sv=0;return '–'}const n=Date.now(),i=(D.set.hrInt||0)*1000;if(!PU.sv||!i||n-PU.st>=i-300){PU.sv=PU.b;PU.st=n}return String(PU.sv)}
+function pulsZeigen(){if(!NATIVE)return;const g=D.set.hr,e=$('pPuls');
+ if(P&&!L)e.innerHTML=g?`<div class="pz">${HERZ}<span>${pulsFrisch()?'Puls '+pulsText():PU.stand==='aus'?'Bluetooth ist ausgeschaltet':PU.stand==='verbunden'?'verbunden, warte auf Puls …':esc(g.name)+' wird gesucht …'}</span></div>`:`<button class="pz" id="pzGo">${HERZ}Pulsmesser verbinden</button>`;else e.innerHTML='';
+ if($('pzGo'))$('pzGo').onclick=pulsSuche;
+ if(!L)return;const an=!!g,b=document.querySelector('#liveBox .lg');b.classList.toggle('hr',an);$('lHrB').classList.toggle('hidden',!an);$('lkH').classList.toggle('hidden',!an);
+ if(an){const t=pulsText();if($('lHr').textContent!==t){$('lHr').textContent=t;$('lkH').innerHTML=HERZ+t}}}
+function pulsAn(){if(NATIVE&&D.set.hr)BGEO.pulsVerbinden({id:D.set.hr.id}).catch(()=>{});pulsZeigen()}
+/* Verbindung nur halten, solange sie gebraucht wird (spart Akku an Handy und Gurt) */
+function pulsAus(){if(NATIVE)setTimeout(()=>{if(!L&&!P){BGEO.pulsTrennen().catch(()=>{});PU.b=0;PU.stand=''}},1500)}
+function pulsMerken(l){if(!L||!l||!l.length)return;L.puls=L.puls||[];for(const [T,b] of l){if(!L.run||T<L.run)continue;L.pMax=Math.max(L.pMax||0,b);L.pS=(L.pS||0)+b;L.pN=(L.pN||0)+1;const t=Math.round(el(T)),q=L.puls[L.puls.length-1];if(!q||t-q[0]>=5)L.puls.push([t,b])}}
+if(NATIVE)try{BGEO.addListener('puls',d=>{if(d.stand)PU.stand=d.stand;if(d.bpm){PU.b=d.bpm;PU.t=Date.now()}
+  if(d.stand==='keinpuls'){const n=D.set.hr&&D.set.hr.name;delete D.set.hr;save();toast(`„${n||'Das Gerät'}“ sendet keinen Puls. Bei einer Uhr bitte zuerst dort das Senden der Herzfrequenz einschalten und dann noch einmal suchen.`)}
+  if(!document.hidden)pulsZeigen()});
+ BGEO.addListener('pulsFund',g=>{if(pulsFund)pulsFund(g)})}catch(e){}
+let pulsFund=null;
+async function pulsSuche(){const da=new Map();
+ const mal=ende=>{const l=[...da.values()].sort((a,b)=>b.puls-a.puls||a.name.localeCompare(b.name));if(!$('fL'))return;
+  $('fL').innerHTML=l.map(g=>`<button class="fund" data-g="${esc(g.id)}">${esc(g.name)}<small>${g.puls?'sendet Puls':'anderes Bluetooth-Gerät'}</small></button>`).join('')||(ende?'<p>Nichts gefunden.</p>':'');
+  $('fS').textContent=ende?'Suche beendet.':'Suche läuft …';
+  $('fL').querySelectorAll('.fund').forEach(b=>b.onclick=()=>{const g=da.get(b.dataset.g);D.set.hr={id:g.id,name:g.name};save();PU.b=0;PU.stand='sucht';closeSheet();
+   BGEO.pulsVerbinden({id:g.id}).catch(()=>{});toast(`${g.name} wird verbunden.`);pulsZeigen();if(L)syncNat();else if(!P)setTimeout(pulsAus,20000)})};
+ let zu=false;
+ openSheet(`<h3>Pulsmesser suchen</h3><p class="lbl">Lege den Brustgurt oder das Band an. Bei einer Uhr schalte dort das Senden der Herzfrequenz ein. Das Gerät darf nicht gleichzeitig mit einer anderen App verbunden sein.</p><p class="lbl" id="fS">Suche läuft …</p><div id="fL"></div><div class="row"><button id="fX">Schließen</button><button id="fN">Neu suchen</button></div>`,()=>{zu=true;pulsFund=null;BGEO.pulsSucheStopp().catch(()=>{})});
+ $('fX').onclick=closeSheet;$('fN').onclick=()=>{closeSheet();pulsSuche()};
+ pulsFund=g=>{const v=da.get(g.id);if(v&&(v.puls||!g.puls))return;da.set(g.id,g);mal()};
+ try{await BGEO.pulsSuchen();setTimeout(()=>{if(!zu){BGEO.pulsSucheStopp().catch(()=>{});mal(true)}},20000)}
+ catch(e){if($('fS'))$('fS').textContent=e.code==='AUS'?'Bluetooth ist ausgeschaltet. Bitte am Handy einschalten und neu suchen.':e.code==='NICHT_ERLAUBT'?'Die App darf Bluetooth nicht nutzen. Bitte in den Handy-Einstellungen unter Apps → Bayazit Sport → Berechtigungen „Geräte in der Nähe“ erlauben.':'Die Suche hat nicht geklappt.'}}
 D.set.vo=Object.assign({},VO_DEF,D.set.vo||{});
 let VOICES=[];
 const FEM=/anna|petra|helena|katja|hedda|marlene|vicki|sabine|steffi|female|frau|weiblich|google deutsch|de-de-x-(nfh|dea)|smtf|seraphina|amala|katja|elke|louisa|tanja/i;
@@ -484,14 +522,14 @@ function prepare(k){
  if(s.gps&&NATIVE){setPre('wait');preWatch='n';BGEO.addWatcher({backgroundTitle:'Bayazit Sport',backgroundMessage:'GPS wird vorbereitet',requestPermissions:true,stale:false},(loc,err)=>{if(err){setPre(err.code==='GPS_OFF'?'aus':'kein');return}if(loc)setPre(loc.accuracy<=25?'ok':'weak')}).then(id=>{if(preWatch==='n')preWatch={nid:id};else BGEO.removeWatcher({id})}).catch(()=>setPre('kein'))}
  else if(s.gps){setPre('wait');try{if(!navigator.geolocation)throw 0;preWatch=navigator.geolocation.watchPosition(p=>setPre(p.coords.accuracy<=25?'ok':'weak'),e=>setPre(e.code===1?'kein':'wait'),{enableHighAccuracy:true,maximumAge:0,timeout:20000})}catch(e){setPre('kein')}}
  else setPre('off');
- akkuHint();show('live');
+ akkuHint();pulsAn();show('live');
 }
 function setPre(g){const m={wait:['GPS sucht …','warn'],ok:['GPS gut – bereit','ok'],weak:['GPS schwach – kurz warten','warn'],off:['ohne GPS',''],aus:['Standort am Handy ist ausgeschaltet','warn'],kein:['kein GPS – bitte Standort erlauben','warn']}[g];$('pGps').textContent=m[0];$('pGps').className='gps '+m[1]}
 /* Samsung bremst Apps im Hintergrund: Ausnahme anbieten */
 async function akkuHint(){const e=$('pAkku');if(!NATIVE||!P||!SP[P].gps){e.innerHTML='';return}
  try{const r=await BGEO.akku({fragen:false});e.innerHTML=r.frei?'':'<div class="hint" style="margin-top:14px"><b>Akku-Sparen ist an</b><br>Dein Handy kann die Aufzeichnung bei ausgeschaltetem Bildschirm bremsen.<button id="akkuGo">Akku-Sparen für diese App ausschalten</button></div>';
   if($('akkuGo'))$('akkuGo').onclick=()=>BGEO.akku({fragen:true})}catch(x){}}
-function stopPre(){clearInterval(cdT);cdT=null;if(preWatch!==null){try{if(preWatch.nid)BGEO.removeWatcher({id:preWatch.nid});else if(preWatch!=='n')navigator.geolocation.clearWatch(preWatch)}catch(e){}preWatch=null}}
+function stopPre(){pulsAus();clearInterval(cdT);cdT=null;if(preWatch!==null){try{if(preWatch.nid)BGEO.removeWatcher({id:preWatch.nid});else if(preWatch!=='n')navigator.geolocation.clearWatch(preWatch)}catch(e){}preWatch=null}}
 $('btnGo').onclick=()=>{
  askNotif();
  if(!P)return;let n=3;$('btnGo').classList.add('hidden');$('btnPrepX').classList.add('hidden');
@@ -510,16 +548,16 @@ function startLive(k){
 function syncNat(){if(!NATIVE||!L)return;const s=SP[L.sport],o=D.set.vo,v=pickVoice();
  return BGEO.training({name:s.n,gps:!!s.gps,kmh:!!s.sp,stimme:!!D.set.voice,anzeige:!!D.set.notif,autoPause:!!L.ap,vmax:s.sp?25:12,gewicht:D.set.weight,met:MET[L.sport]||[[0,s.met]],
   start:L.start,run:L.run,lt:L.lt,acc:L.acc,still:L.still,mvG:L.mvG,nearG:L.nearG,dist:L.dist,brk:!!L.brk,last:L.la,nD:L.nD,nT:L.nT,segD:L.segD,segT:L.segT,
-  voDist:o.dist,voTime:o.time,voPace:!!o.pace,voZeit:!!o.time2,voSplit:!!o.split,voKcal:!!o.kcal,farbe:s.c,stimmeName:v?v.name:'',rate:o.rate||1}).catch(()=>{})}
+  voDist:o.dist,voTime:o.time,voPace:!!o.pace,voZeit:!!o.time2,voSplit:!!o.split,voKcal:!!o.kcal,voPuls:!!o.puls&&!!D.set.hr,farbe:s.c,stimmeName:v?v.name:'',rate:o.rate||1}).catch(()=>{})}
 let confirmSheet=false;
 function askReplace(k){openSheet(`<h3>Training läuft schon</h3><p>Es läuft noch ${esc(SP[L.sport].n)}. Willst du es verwerfen und neu starten?</p><div class="row"><button id="no">Nein</button><button class="pri" id="yes">Ja, neu starten</button></div>`);
  $('no').onclick=closeSheet;$('yes').onclick=()=>{ende();closeSheet();prepare(k)}}
 /* Training endgültig beenden (nicht nur ausblenden) */
-function ende(){stopAll();L=null;D.live=null;save()}
+function ende(){stopAll();L=null;D.live=null;save();pulsAus()}
 function beginRun(){
  clearInterval(tick);tick=setInterval(liveTick,1000);keepAwake();
  if(SP[L.sport].gps)startGps();
- syncNat();
+ syncNat();pulsAn();
 }
 function startGps(){
  if(watch!==null)return;gpsRetry=Date.now()+20000;
@@ -550,6 +588,7 @@ function drainNative(){
  drainP=(async()=>{do{drainAgain=false;
   try{const r=await BGEO.drain(),a=(r&&r.locations||[]).sort((x,y)=>x.time-y.time);if(!L)break;
    a.forEach(l=>feed(l.time,l.latitude,l.longitude,l.accuracy==null?10:l.accuracy,l.altitude));
+   if(r)pulsMerken(r.puls);
    if(r&&r.stand){const s=r.stand;L.nD=s.nD;L.nT=s.nT;L.segD=s.segD;L.segT=s.segT}
    if(a.length){saveLive(document.hidden||a.length>20);if(!document.hidden){if(view==='live')drawLive();drawRunBar()}}
   }catch(e){}}while(drainAgain&&L)})().finally(()=>{drainP=null});
@@ -572,7 +611,7 @@ function renderLive(){
 }
 function drawLive(full){
  if(!L)return;const t=el(),s=SP[L.sport];
- $('liveClock').textContent=fmtT(t);$('lDist').textContent=km(L.dist);
+ pulsZeigen();$('liveClock').textContent=fmtT(t);$('lDist').textContent=km(L.dist);
  $('lPace').textContent=s.gps?tempo(L.sport,L.dist,t).replace(/ (\/km|km\/h)$/,''):'–';$('lKcal').textContent=kcal(L.sport,t,L.dist);
  $('liveState').textContent=!L.run?'pausiert':L.ap&&steht()?'Auto-Pause – du stehst':'läuft seit '+uz(L.start)+' Uhr';const pz=L.run?'1':'0';if($('btnPause').dataset.z!==pz){$('btnPause').dataset.z=pz;$('btnPause').innerHTML=L.run?`<svg width="28" height="28" viewBox="0 -960 960 960" fill="currentColor" aria-hidden="true"><path d="M620.42-189q-28.17 0-48.23-20.08-20.06-20.09-20.06-48.29v-445.26q0-28.2 20.06-48.29Q592.25-771 620.43-771h55q28.17 0 48.18 20.08 20.02 20.09 20.02 48.29v445.26q0 28.2-20.02 48.29Q703.59-189 675.42-189h-55Zm-335.76 0q-28.18 0-48.23-20.08-20.06-20.09-20.06-48.29v-445.26q0-28.2 20.06-48.29Q256.49-771 284.66-771h55q28.18 0 48.19 20.08 20.02 20.09 20.02 48.29v445.26q0 28.2-20.02 48.29Q367.83-189 339.66-189h-55Z"/></svg>Pause`:`<svg width="28" height="28" viewBox="0 -960 960 960" fill="currentColor" aria-hidden="true"><path d="M314.02-254.65v-456.7q0-15.91 10.21-25.11 10.22-9.19 23.75-9.19 4.53 0 9.16 1.12 4.62 1.12 9.31 3.58l359.29 229.6q7.84 5.48 11.87 12.44 4.04 6.95 4.04 15.91t-4.04 15.91q-4.03 6.96-11.87 12.44l-359.29 229.6q-4.69 2.46-9.32 3.46t-9.16 1q-13.56 0-23.75-9.02-10.2-9.02-10.2-25.04Z"/></svg>Weiter`}
  renderGps();
@@ -592,6 +631,7 @@ function endSheet(titel,text,lief){
  $('cont').onclick=()=>{lief=true;closeSheet()};
  $('disc').onclick=()=>{if($('disc').dataset.x!=='1'){$('disc').dataset.x='1';$('disc').textContent='Wirklich verwerfen?';return}ende();closeSheet();show('start')};
  $('sv').onclick=async()=>{$('sv').disabled=true;const t=el();const a={v:2,id:'a'+Date.now(),sport:L.sport,date:L.start,end:Date.now(),dur:Math.round(t),dist:Math.round(L.dist),kcal:kcal(L.sport,t,L.dist),pts:thin(L.pts,1500),splits:L.splits,gaps:L.gaps,gapS:Math.round(L.gapS),stand:Math.round(L.sz),ap:L.ap?1:0};
+  if(L.pN){a.hr=Math.round(L.pS/L.pN);a.hrMax=L.pMax;a.puls=L.puls.length>1500?L.puls.filter((x,i)=>i%Math.ceil(L.puls.length/1500)===0):L.puls}
   /* erst wenn das Training sicher gespeichert ist, das laufende löschen */
   if(!await putActs([a])){$('sv').disabled=false;return}
   ende();say('Training gespeichert');closeSheet();openDetail(a.id)}}
@@ -873,18 +913,19 @@ function series(a,idx){
   else v=p[i][idx];
   if(v!=null)out.push([d,v])}
  return out.length>4?out:null}
-function areaSvg(s,col,unit,dec){
+function areaSvg(s,col,unit,dec,xa=x=>x?km(x)+' km':'0 km'){
  const W=600,H=150,P=6,xs=s.map(x=>x[0]),ys=s.map(x=>x[1]),x1=Math.max(...xs)||1,y0=Math.min(...ys),y1=Math.max(...ys),dy=(y1-y0)||1;
  const X=x=>P+x/x1*(W-2*P),Y=y=>H-18-(y-y0)/dy*(H-34);
  const line=s.map((q,i)=>(i?'L':'M')+X(q[0]).toFixed(1)+' '+Y(q[1]).toFixed(1)).join('');
  return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" style="width:100%;height:130px;display:block"><path d="${line}L${X(x1)} ${H-18}L${P} ${H-18}Z" fill="${col}" opacity=".22"/><path d="${line}" fill="none" stroke="${col}" stroke-width="2.5" vector-effect="non-scaling-stroke"/></svg>
- <div class="lbl" style="display:flex;justify-content:space-between;font-size:12px"><span>0 km</span><span>min ${ger(y0,dec)} · max ${ger(y1,dec)} ${unit}</span><span>${km(x1)} km</span></div>`}
+ <div class="lbl" style="display:flex;justify-content:space-between;font-size:12px"><span>${xa(0)}</span><span>min ${ger(y0,dec)} · max ${ger(y1,dec)} ${unit}</span><span>${xa(x1)}</span></div>`}
 function chartsHtml(a){
  const s=SP[a.sport],h=series(a,3),v=series(a,'spd'),c=series(a,4),r=series(a,5);let o='';
  if(h)o+=`<div class="panel" style="padding:12px;margin:10px 0"><div class="lbl">Höhenprofil</div>${areaSvg(h,'#14b8a6','m',0)}</div>`;
  if(v)o+=`<div class="panel" style="padding:12px;margin:10px 0"><div class="lbl">Geschwindigkeit</div>${areaSvg(v,s.c,'km/h',1)}</div>`;
  if(c)o+=`<div class="panel" style="padding:12px;margin:10px 0"><div class="lbl">Schrittfrequenz (Schritte pro Minute)</div>${areaSvg(c.map(x=>[x[0],x[1]*2]),'#a855f7','/min',0)}</div>`;
  if(r)o+=`<div class="panel" style="padding:12px;margin:10px 0"><div class="lbl">Puls</div>${areaSvg(r,'#ef4444','/min',0)}</div>`;
+ if(!r&&a.puls&&a.puls.length>4)o+=`<div class="panel" style="padding:12px;margin:10px 0"><div class="lbl">Puls über die Zeit</div>${areaSvg(a.puls,'#ef4444','/min',0,fmtT)}</div>`;
  return o}
 
 /* Datei-Import */
@@ -945,7 +986,7 @@ function openDetail(id){
  openSheet(`<h3 style="display:flex;gap:10px;align-items:center"><span style="width:40px;height:40px;border-radius:12px;background:${s.c};display:grid;place-items:center;color:var(--onc)">${svgI(a.sport)}</span>${s.n}</h3>
  <p class="lbl">${new Date(a.date).toLocaleString('de-DE',{weekday:'long',day:'2-digit',month:'long',hour:'2-digit',minute:'2-digit'})} Uhr${a.sim?' · Probe-Modus':''}${a.manual?' · nachgetragen':''}${a.imported?' · importiert aus '+esc(a.src||'Datei'):''}</p>
  <div class="kpis" style="margin:10px 0"><div class="kpi"><span class="lbl">Zeit</span><b>${fmtT(a.dur)}</b></div><div class="kpi"><span class="lbl">Strecke</span><b>${km(a.dist)} km</b></div><div class="kpi"><span class="lbl">kcal</span><b>${a.kcal||0}</b></div></div>
- ${a.dist?detailKpis(a):''}
+ ${a.dist?detailKpis(a):a.hr?`<div class="kpis" style="margin:10px 0">${kpiBox('Ø Puls',a.hr)+kpiBox('Max. Puls',a.hrMax||'–')}</div>`:''}
  ${a.gaps?`<p class="lbl" style="margin:0 0 8px">${a.v?'Gestrichelte Stücke: Dort kam kein GPS an.':'Gestrichelte Stücke: Dort fehlen GPS-Punkte, oder du bist stehen geblieben.'} Die Strecke dazwischen ist als gerade Linie gerechnet.</p>`:''}
  ${a.pts&&a.pts.length>1?`<div class="map" style="height:300px" id="detMap">${useMap?'<div class="lm" id="dm"></div>':routeSvg(a.pts,s.c)}</div>${a.pts[0][2]!=null&&useMap?'<div class="legend"><span>Langsam</span><i></i><span>Schnell</span></div>':''}`:''}
  ${chartsHtml(a)}
@@ -1038,12 +1079,16 @@ $('btnSettings').onclick=()=>{
  <div class="f2"><div class="f"><label for="vD">Nach Strecke</label><select id="vD">${[[0,'Aus'],[500,'alle 500 m'],[1000,'jeder Kilometer'],[2000,'alle 2 km'],[5000,'alle 5 km']].map(x=>`<option value="${x[0]}" ${D.set.vo.dist==x[0]?'selected':''}>${x[1]}</option>`).join('')}</select></div>
  <div class="f"><label for="vT">Nach Zeit</label><select id="vT">${[[0,'Aus'],[5,'alle 5 Minuten'],[10,'alle 10 Minuten'],[15,'alle 15 Minuten'],[30,'alle 30 Minuten']].map(x=>`<option value="${x[0]}" ${D.set.vo.time==x[0]?'selected':''}>${x[1]}</option>`).join('')}</select></div></div>
  <div class="lbl" style="margin:2px 0 6px">Was soll gesagt werden?</div>
- ${[['time2','Gesamtzeit'],['pace','Durchschnittstempo (beim Rad: km/h)'],['split','Tempo im letzten Abschnitt'],['kcal','Kalorien']].map(x=>`<label class="sw" style="margin-bottom:6px"><span>${x[1]}</span><input id="v_${x[0]}" type="checkbox" ${D.set.vo[x[0]]?'checked':''}></label>`).join('')}
+ ${[['time2','Gesamtzeit'],['pace','Durchschnittstempo (beim Rad: km/h)'],['split','Tempo im letzten Abschnitt'],['kcal','Kalorien'],['puls','Puls (mit Pulsmesser)']].map(x=>`<label class="sw" style="margin-bottom:6px"><span>${x[1]}</span><input id="v_${x[0]}" type="checkbox" ${D.set.vo[x[0]]?'checked':''}></label>`).join('')}
  <div class="lbl" style="margin:-2px 0 10px">Strecke wird immer gesagt.</div>
  <div class="f"><label for="vV">Stimme</label><select id="vV"><option value="">Automatisch (Frauenstimme, wenn vorhanden)</option>${(loadVoices(),VOICES).map(v=>`<option value="${esc(v.name)}" ${D.set.vo.voice===v.name?'selected':''}>${esc(v.name)}</option>`).join('')}</select></div>
  <div class="f"><label for="vR">Sprechtempo: <b id="vRt">${sNum(D.set.vo.rate,2)}</b></label><input id="vR" type="range" min="0.7" max="1.4" step="0.05" value="${D.set.vo.rate}" style="padding:0"></div>
  <button id="vTest" style="width:100%">▶ Probe anhören</button>
  </div>
+ <div class="panel" style="padding:14px;margin-bottom:12px"><div class="mono" style="font-weight:700">Puls</div>
+ ${NATIVE?`<p class="lbl" style="margin:4px 0 10px">${D.set.hr?'Verbunden mit: '+esc(D.set.hr.name):'Noch kein Pulsmesser verbunden.'}</p>
+ <div class="row" style="margin:0 0 10px"><button id="hSuch">${D.set.hr?'Anderes Gerät suchen':'Pulsmesser suchen'}</button>${D.set.hr?'<button id="hWeg">Gerät entfernen</button>':''}</div>
+ <div class="f" style="margin:0"><label for="hI">Puls anzeigen</label><select id="hI">${[[0,'live, sofort'],[10,'alle 10 Sekunden'],[20,'alle 20 Sekunden'],[30,'alle 30 Sekunden'],[50,'alle 50 Sekunden'],[60,'alle 60 Sekunden']].map(x=>`<option value="${x[0]}" ${(D.set.hrInt||0)==x[0]?'selected':''}>${x[1]}</option>`).join('')}</select></div>`:'<p class="lbl" style="margin:4px 0 0">Den Puls aufzeichnen kann nur die Android-App.</p>'}</div>
  <label class="sw"><span>Live-Anzeige in der Benachrichtigungsleiste</span><input id="sN" type="checkbox" ${D.set.notif?'checked':''}></label>
  <label class="sw"><span>Auto-Pause: Zeit anhalten, wenn du stehen bleibst<br><small class="lbl">gilt ab dem nächsten Training</small></span><input id="sA" type="checkbox" ${D.set.auto?'checked':''}></label>
  <label class="sw"><span>Wetter auf dem Sperrbildschirm</span><input id="sWe" type="checkbox" ${D.set.wetter?'checked':''}></label>
@@ -1058,14 +1103,16 @@ $('btnSettings').onclick=()=>{
  <div class="row"><button id="sX">Schließen</button><button class="pri" id="sOk">Speichern</button></div>
  <div class="sig">Bayazit Sport · ${NATIVE?'Android-App (GPS auch bei Bildschirm aus)':'Web-Version (Bildschirm muss an bleiben)'} · Kompass Apps</div>`);
  $('sX').onclick=closeSheet;
- const readVo=()=>{const o=D.set.vo;o.dist=+$('vD').value;o.time=+$('vT').value;['time2','pace','split','kcal'].forEach(k=>o[k]=$('v_'+k).checked);o.voice=$('vV').value;o.rate=+$('vR').value};
+ const readVo=()=>{const o=D.set.vo;o.dist=+$('vD').value;o.time=+$('vT').value;['time2','pace','split','kcal','puls'].forEach(k=>o[k]=$('v_'+k).checked);o.voice=$('vV').value;o.rate=+$('vR').value};
  $('vR').oninput=()=>{$('vRt').textContent=sNum(+$('vR').value,2)};
  $('vTest').onclick=()=>{readVo();try{NATIVE?TTS.stop():speechSynthesis.cancel()}catch(e){}say('1 Kilometer geschafft. Zeit 6 Minuten 12 Sekunden. Durchschnittstempo 6 Minuten 12 pro Kilometer. Letzter Abschnitt 5 Minuten 58 pro Kilometer.',true)};
- $('sOk').onclick=()=>{D.set.weight=parseFloat($('sW').value)||80;D.set.goal=parseFloat($('sG').value)||20;D.set.voice=$('sV').checked;readVo();D.set.notif=$('sN').checked;D.set.auto=$('sA').checked;D.set.kurs=$('sK').checked;D.set.wetter=$('sWe').checked;if(D.set.notif)askNotif();else clearNotif();
+ $('sOk').onclick=()=>{D.set.weight=parseFloat($('sW').value)||80;D.set.goal=parseFloat($('sG').value)||20;D.set.voice=$('sV').checked;readVo();D.set.notif=$('sN').checked;D.set.auto=$('sA').checked;D.set.kurs=$('sK').checked;D.set.wetter=$('sWe').checked;if($('hI')){D.set.hrInt=+$('hI').value;PU.sv=0}if(D.set.notif)askNotif();else clearNotif();
   if(L){const o=D.set.vo;L.nD=o.dist?Math.floor(L.dist/o.dist):0;L.nT=o.time?Math.floor(el()/(o.time*60)):0;syncNat()}save();closeSheet();renderStart()};
  $('sCopy').onclick=async()=>{const t=sicherText();$('sIO').value=t;try{await navigator.clipboard.writeText(t);$('sMsg').textContent='Kopiert. In eine Notiz einfügen und aufheben.'}catch(e){$('sIO').select();$('sMsg').textContent='Text ist markiert – bitte selbst kopieren.'}};
  $('sIn').onclick=async()=>{try{const n=await einlesen($('sIO').value);closeSheet();renderStart();toast(n+(n===1?' Training':' Trainings')+' eingelesen.')}catch(e){$('sMsg').textContent='Das ist keine gültige Sicherung.'}};
  $('sFile').onclick=()=>{closeSheet();sichern()};$('sLoad').onclick=()=>{closeSheet();$('impFile').click()};
+ if($('hSuch'))$('hSuch').onclick=()=>{D.set.hrInt=+$('hI').value;save();closeSheet();pulsSuche()};
+ if($('hWeg'))$('hWeg').onclick=()=>{delete D.set.hr;save();BGEO.pulsTrennen().catch(()=>{});PU.b=0;closeSheet();toast('Pulsmesser entfernt.');if(L){syncNat();drawLive()}};
  if($('sAk'))$('sAk').onclick=async()=>{try{const r=await BGEO.akku({fragen:true});if(r.frei)toast('Akku-Sparen ist für diese App schon ausgeschaltet.')}catch(e){}};
 };
 

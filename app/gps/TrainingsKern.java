@@ -26,6 +26,10 @@ class TrainingsKern {
     int voDist, voTime;
     boolean voPace, voZeit, voSplit, voKcal;
     int nD, nT;
+    boolean voPuls;
+    int puls;
+    long pulsT;
+    boolean pulsDa(long T) { return puls > 0 && T - pulsT < 15000; }
     double segD, segT;
 
     double gross(long T) { return Math.max(0, (acc + (run > 0 ? T - run : 0)) / 1000.0); }
@@ -99,6 +103,7 @@ class TrainingsKern {
         double dd = dist - segD, dt = t - segT;
         if (voSplit && gps && dd >= 50 && (segD > 0 || segT > 0)) o.add("Letzter Abschnitt " + sTempo(dd, dt));
         if (voKcal) o.add(Math.round(kcal(T)) + " Kilokalorien");
+        if (voPuls && pulsDa(T)) o.add("Puls " + puls);
         segD = dist; segT = t;
         if (!stimme) return null;
         StringBuilder b = new StringBuilder();
@@ -111,7 +116,7 @@ class TrainingsKern {
         double t = netto(T);
         String s = uhr(t);
         if (gps) s += "  ·  " + zahl(dist / 1000, "0.00") + " km  ·  " + kurzTempo(dist, t);
-        return s + "  ·  " + Math.round(kcal(T)) + " kcal";
+        return s + "  ·  " + Math.round(kcal(T)) + " kcal" + (pulsDa(T) ? "  ·  ♥ " + puls : "");
     }
 
     static String zahl(double n, String f) {

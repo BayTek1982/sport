@@ -49,7 +49,8 @@ import androidx.localbroadcastmanager.content.LocalBroadcastManager;
         name = "BackgroundGeolocation",
         permissions = {
                 @Permission(strings = {Manifest.permission.ACCESS_COARSE_LOCATION, Manifest.permission.ACCESS_FINE_LOCATION}, alias = "location"),
-                @Permission(strings = {"android.permission.POST_NOTIFICATIONS"}, alias = "anzeige")
+                @Permission(strings = {"android.permission.POST_NOTIFICATIONS"}, alias = "anzeige"),
+                @Permission(strings = {"android.permission.BLUETOOTH_SCAN", "android.permission.BLUETOOTH_CONNECT"}, alias = "bluetooth")
         }
 )
 public class BackgroundGeolocation extends Plugin {
@@ -78,6 +79,11 @@ public class BackgroundGeolocation extends Plugin {
         m.deleteNotificationChannel("live"); // alte zweite Anzeige
 
         getContext().bindService(new Intent(getContext(), BackgroundGeolocationService.class), verbindung, Context.BIND_AUTO_CREATE);
+        BackgroundGeolocationService.pulsHoerer = (bpm, stand) -> {
+            JSObject o = new JSObject();
+            o.put("bpm", bpm); o.put("stand", stand);
+            notifyListeners("puls", o);
+        };
         receiver = new ServiceReceiver();
         LocalBroadcastManager.getInstance(getContext()).registerReceiver(receiver, new IntentFilter(BackgroundGeolocationService.ACTION_BROADCAST));
     }
@@ -121,6 +127,9 @@ public class BackgroundGeolocation extends Plugin {
             JSArray arr = new JSArray();
             for (Location l : BackgroundGeolocationService.abholen(getContext())) arr.put(formatLocation(l));
             ret.put("locations", arr);
+            JSArray pu = new JSArray();
+            for (long[] w : BackgroundGeolocationService.pulsAbholen()) { JSArray e = new JSArray(); e.put(w[0]); e.put(w[1]); pu.put(e); }
+            ret.put("puls", pu);
             TrainingsKern k = service == null ? null : service.kern();
             if (k != null) {
                 JSObject s = new JSObject();
@@ -146,7 +155,7 @@ public class BackgroundGeolocation extends Plugin {
         k.dist = o.optDouble("dist", 0); k.brk = o.optBoolean("brk");
         k.nD = o.optInt("nD"); k.nT = o.optInt("nT"); k.segD = o.optDouble("segD", 0); k.segT = o.optDouble("segT", 0);
         k.voDist = o.optInt("voDist"); k.voTime = o.optInt("voTime");
-        k.voPace = o.optBoolean("voPace"); k.voZeit = o.optBoolean("voZeit"); k.voSplit = o.optBoolean("voSplit"); k.voKcal = o.optBoolean("voKcal");
+        k.voPace = o.optBoolean("voPace"); k.voZeit = o.optBoolean("voZeit"); k.voSplit = o.optBoolean("voSplit"); k.voKcal = o.optBoolean("voKcal"); k.voPuls = o.optBoolean("voPuls");
         JSONArray l = o.optJSONArray("last");
         if (l != null && l.length() >= 2) k.last = new double[]{l.optDouble(0), l.optDouble(1)};
         JSONArray m = o.optJSONArray("met");
@@ -180,6 +189,45 @@ public class BackgroundGeolocation extends Plugin {
     }
     @PermissionCallback
     private void anzeigeFertig(PluginCall call) { call.resolve(); }
+
+    // ----- Puls über Bluetooth
+    private boolean blauOk() { return Build.VERSION.SDK_INT < 31 || getPermissionState("bluetooth") == PermissionState.GRANTED; }
+
+    @PluginMethod()
+    public void pulsSuchen(PluginCall call) {
+        if (!blauOk()) { requestPermissionForAlias("bluetooth", call, "blauFertig"); return; }
+        if (service == null) { call.reject("Service not running."); return; }
+        PulsMesser p = service.pulsMesser();
+        if (!p.an()) { call.reject("Bluetooth ist aus", "AUS"); return; }
+        p.suchen((adresse, name, puls) -> {
+            JSObject o = new JSObject();
+            o.put("id", adresse); o.put("name", name); o.put("puls", puls);
+            notifyListeners("pulsFund", o);
+        });
+        call.resolve();
+    }
+    @PermissionCallback
+    private void blauFertig(PluginCall call) {
+        if (!blauOk()) { call.reject("Bluetooth nicht erlaubt", "NICHT_ERLAUBT"); return; }
+        pulsSuchen(call);
+    }
+    @PluginMethod()
+    public void pulsSucheStopp(PluginCall call) {
+        if (service != null) service.pulsMesser().sucheStopp();
+        call.resolve();
+    }
+    @PluginMethod()
+    public void pulsVerbinden(PluginCall call) {
+        String id = call.getString("id");
+        if (id == null) { call.reject("Missing id."); return; }
+        if (service == null) { call.reject("Service not running."); return; }
+        if (!blauOk()) { call.reject("Bluetooth nicht erlaubt", "NICHT_ERLAUBT"); return; }
+        getActivity().runOnUiThread(() -> { if (service != null) service.pulsMesser().verbinden(id); call.resolve(); });
+    }
+    @PluginMethod()
+    public void pulsTrennen(PluginCall call) {
+        getActivity().runOnUiThread(() -> { if (service != null) service.pulsMesser().trennen(); call.resolve(); });
+    }
 
     /** Akku-Sparen: abfragen und auf Wunsch die Android-Frage öffnen. */
     @PluginMethod()
@@ -286,6 +334,7 @@ public class BackgroundGeolocation extends Plugin {
     @Override
     protected void handleOnDestroy() {
         try { LocalBroadcastManager.getInstance(getContext()).unregisterReceiver(receiver); } catch (Exception ignore) {}
+        BackgroundGeolocationService.pulsHoerer = null;
         // Dienst beendet sich selbst, wenn kein Training läuft (onUnbind)
         try { getContext().unbindService(verbindung); } catch (Exception ignore) {}
         super.handleOnDestroy();
