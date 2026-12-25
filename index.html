@@ -102,12 +102,12 @@ nav.tabs button{position:relative}
 @media(max-width:340px){.kpi{padding:8px}.kpi .lbl{font-size:12px}.panel{padding:12px}}
 .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 @media(min-width:600px){.grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
-.tile{text-align:left;border-radius:18px;padding:0 10px;min-height:84px;display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);font-weight:600;font-size:15px}
-.tile:active{border-color:var(--c)}
-.tile .ic{flex:none;width:48px;height:48px;border-radius:14px;background:color-mix(in srgb,var(--c) 11%,var(--bg2));display:grid;place-items:center;color:var(--c)}
-.tile .ic svg{width:32px;height:32px}
-@media(min-width:600px){.tile{flex-direction:column;align-items:flex-start;justify-content:center;padding:12px 14px;min-height:108px;gap:8px}}
-@media(max-width:340px){.tile{flex-direction:column;align-items:flex-start;padding:10px;gap:6px}}
+.tile{position:relative;overflow:hidden;text-align:left;border-radius:18px;padding:12px;min-height:116px;display:flex;flex-direction:column;justify-content:space-between;align-items:flex-start;background:#0b1118 var(--f) 60% 38%/cover;border:1px solid var(--line);font-weight:700;font-size:16px;color:#fff}
+.tile::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(5,8,13,.82) 0,rgba(5,8,13,.45) 42%,rgba(5,8,13,0) 72%),linear-gradient(0deg,rgba(5,8,13,.8) 0,rgba(5,8,13,0) 48%)}
+.tile>*{position:relative}.tile:active{border-color:var(--cd)}
+.tile .ic{width:40px;height:40px;border-radius:12px;background:rgba(5,8,13,.62);display:grid;place-items:center;color:var(--cd)}
+.tile .ic svg{width:27px;height:27px}
+@media(max-width:340px){.tile{min-height:96px;padding:9px;font-size:14px}.tile .ic{width:34px;height:34px}}
 .week{margin-bottom:12px}
 .week .top{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;font-family:"JetBrains Mono",monospace;font-weight:800;line-height:1.1}
 .week .top b{font-size:clamp(38px,11vw,50px);letter-spacing:-.03em}.week .top span{font-size:19px;color:var(--mute)}
@@ -185,8 +185,10 @@ nav.tabs button{position:relative}
 </style>
 <style>
 .prep{text-align:center;padding:10px 0}
-.prep .pic{width:min(96px,13vh);height:min(96px,13vh);border-radius:26px;margin:4px auto 10px;display:grid;place-items:center;color:var(--onc)}
-.prep .pic svg{width:64px;height:64px}
+.prep .pic{position:relative;overflow:hidden;height:clamp(110px,24vh,230px);border-radius:18px;border:1px solid var(--line);margin:0 0 12px;background:#0b1118 50% 36%/cover}
+.prep .pic span{position:absolute;left:14px;bottom:14px;width:52px;height:52px;border-radius:15px;display:grid;place-items:center;color:#05080d}.prep .pic svg{width:36px;height:36px}
+@media(max-height:740px){.prep .pic{height:clamp(96px,19vh,140px)}}
+@media(min-width:600px){.prep:not(.hidden){display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:20px;justify-items:center;align-content:center}.prep .pic{grid-row:1/span 9;width:100%;height:min(66vh,560px);margin:0;background-position:90% 50%}.prep>*:not(.pic){grid-column:2}.prep h2{align-self:end}}
 .prep h2{margin-bottom:6px}
 .go{width:min(220px,60vw,32vh);height:min(220px,60vw,32vh);border-radius:50%;margin:16px auto 12px;display:grid;place-items:center;font-family:"JetBrains Mono",monospace;font-weight:800;font-size:clamp(30px,6vh,56px);color:var(--onc);border:0;box-shadow:0 0 0 10px color-mix(in srgb,var(--c) 25%,transparent)}
 .cd{font-family:"JetBrains Mono",monospace;font-weight:800;font-size:clamp(90px,30vw,160px);line-height:1;margin:40px 0}
@@ -380,7 +382,7 @@ function show(v){if(v!=='live'&&P){stopPre();P=null}view=v;setTimeout(drawRunBar
 document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>show(b.dataset.v));
 
 function renderStart(){
- $('sportGrid').innerHTML=Object.entries(SP).map(([k,s])=>`<button class="tile" data-s="${k}" style="--c:${s.c}"><span class="ic">${svgI(k)}</span>${s.n}</button>`).join('');
+ $('sportGrid').innerHTML=Object.entries(SP).map(([k,s])=>`<button class="tile" data-s="${k}" style="--c:${s.c};--cd:${s.cd};--f:url(foto/${k}.webp)"><span class="ic">${svgI(k)}</span><span>${s.n}</span></button>`).join('');
  document.querySelectorAll('#sportGrid .tile').forEach(t=>t.onclick=()=>prepare(t.dataset.s));
  const ws=weekStart(),w=D.acts.filter(a=>a.date>=ws);
  const dist=w.reduce((a,b)=>a+b.dist,0),dur=w.reduce((a,b)=>a+b.dur,0),kc=w.reduce((a,b)=>a+(b.kcal||0),0);
@@ -476,7 +478,7 @@ let P=null,preWatch=null,cdT=null;
 function prepare(k){
  if(L)return askReplace(k);
  P=k;stopPre();const s=SP[k];
- $('pMode').textContent=s.gps?(NATIVE?'Android-App · zeichnet auch bei ausgeschaltetem Bildschirm auf':'Web-Version · Bildschirm muss an bleiben (Sperren benutzen)'):'';$('pPic').innerHTML=svgI(k,64);$('pPic').style.background=s.c;$('pName').textContent=s.n;
+ $('pMode').textContent=s.gps?(NATIVE?'Android-App · zeichnet auch bei ausgeschaltetem Bildschirm auf':'Web-Version · Bildschirm muss an bleiben (Sperren benutzen)'):'';$('pPic').innerHTML=`<span style="background:${s.cd}">${svgI(k)}</span>`;$('pPic').style.backgroundImage=`url(foto/${k}.webp)`;$('pName').textContent=s.n;
  $('btnGo').style.background=s.c;$('btnGo').style.setProperty('--c',s.c);
  $('btnGo').classList.remove('hidden');$('pCd').classList.add('hidden');$('btnPrepX').classList.remove('hidden');
  if(s.gps&&NATIVE){setPre('wait');preWatch='n';BGEO.addWatcher({backgroundTitle:'Bayazit Sport',backgroundMessage:'GPS wird vorbereitet',requestPermissions:true,stale:false},(loc,err)=>{if(err){setPre(err.code==='GPS_OFF'?'aus':'kein');return}if(loc)setPre(loc.accuracy<=25?'ok':'weak')}).then(id=>{if(preWatch==='n')preWatch={nid:id};else BGEO.removeWatcher({id})}).catch(()=>setPre('kein'))}
